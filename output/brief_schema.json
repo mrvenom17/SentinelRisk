@@ -1,0 +1,93 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SentinelGrid Intelligence Brief",
+  "type": "object",
+  "required": [
+    "node_id",
+    "node_name",
+    "location",
+    "posture",
+    "oci",
+    "signals",
+    "explanation",
+    "baseline_comparison",
+    "confidence"
+  ],
+  "properties": {
+    "node_id": {
+      "type": "string",
+      "description": "Watchlist node identifier"
+    },
+    "node_name": {
+      "type": "string",
+      "description": "Human-readable node name"
+    },
+    "location": {
+      "type": "string",
+      "description": "Geographic location (lat, lon)"
+    },
+    "posture": {
+      "type": "string",
+      "enum": ["NORMAL", "WATCH", "WARNING", "CRITICAL"],
+      "description": "Decision posture based on OCI, signals, and persistence"
+    },
+    "oci": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Operational Conditions Index (operating favorability)"
+    },
+    "confidence": {
+      "type": "string",
+      "enum": ["LOW", "MEDIUM", "HIGH"],
+      "description": "Confidence level (empirically calibrated)"
+    },
+    "signals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["signal", "zscore", "anomaly_level"],
+        "properties": {
+          "signal": {
+            "type": "string",
+            "description": "Signal name"
+          },
+          "zscore": {
+            "type": "number",
+            "description": "Z-score of the anomaly"
+          },
+          "anomaly_level": {
+            "type": "string",
+            "enum": ["weak", "strong", "normal", "insufficient_baseline"],
+            "description": "Anomaly strength level"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp when anomaly was detected"
+          }
+        }
+      },
+      "description": "List of contributing signals"
+    },
+    "explanation": {
+      "type": "string",
+      "description": "Human-readable explanation of current risk conditions (NO prediction claims)"
+    },
+    "baseline_comparison": {
+      "type": "string",
+      "description": "Comparison to historical baseline"
+    },
+    "contributing_signals": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "List of contributing signal names"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp of the risk flag"
+    }
+  }
+}
+

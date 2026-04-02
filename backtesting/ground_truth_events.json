@@ -1,0 +1,202 @@
+[
+  {
+    "node_id": "LAX-001",
+    "event_type": "CONGESTION",
+    "start_date": "2021-09-15",
+    "confirmation_date": "2021-10-01",
+    "end_date": "2022-02-01",
+    "description": "Historic container congestion at Port of Los Angeles due to import surge, COVID impacts, and logistics issues, with vessels anchoring offshore"
+  },
+  {
+    "node_id": "LGB-001",
+    "event_type": "CONGESTION",
+    "start_date": "2021-09-15",
+    "confirmation_date": "2021-10-01",
+    "end_date": "2022-02-01",
+    "description": "Coupled historic congestion with Port of LA, record container volumes amid global supply chain disruptions"
+  },
+  {
+    "node_id": "SHA-001",
+    "event_type": "COVID_DISRUPTION",
+    "start_date": "2022-03-28",
+    "confirmation_date": "2022-04-01",
+    "end_date": "2022-05-01",
+    "description": "COVID lockdown causing severe vessel congestion and diversions, 52% drop in import dwell volumes"
+  },
+  {
+    "node_id": "NGB-001",
+    "event_type": "COVID_SHUTDOWN",
+    "start_date": "2021-08-11",
+    "confirmation_date": "2021-08-13",
+    "end_date": "2021-09-01",
+    "description": "Meishan terminal shutdown due to single COVID case, disrupting Europe/North America shipments"
+  },
+  {
+    "node_id": "YAN-001",
+    "event_type": "COVID_CONGESTION",
+    "start_date": "2021-05-24",
+    "confirmation_date": "2021-06-01",
+    "end_date": "2021-07-01",
+    "description": "COVID cases leading to tightened measures and high yard density congestion"
+  },
+  {
+    "node_id": "SUE-001",
+    "event_type": "GROUNDING",
+    "start_date": "2021-03-23",
+    "confirmation_date": "2021-03-23",
+    "end_date": "2021-03-29",
+    "description": "Ever Given grounding blocking canal, no pollution or crew injuries"
+  },
+  {
+    "node_id": "PAN-001",
+    "event_type": "DROUGHT_RESTRICTIONS",
+    "start_date": "2023-06-01",
+    "confirmation_date": "2023-07-15",
+    "end_date": "2024-01-01",
+    "description": "Drought reducing transits to 24-32/day from 36, long vessel delays"
+  },
+  {
+    "node_id": "PAN-001",
+    "event_type": "VESSEL_BACKLOG",
+    "start_date": "2023-08-01",
+    "confirmation_date": "2023-08-15",
+    "end_date": "2023-10-01",
+    "description": "Severe backlog from drought restrictions, average waits 13-17 days"
+  },
+  {
+    "node_id": "HOU-001",
+    "event_type": "HURRICANE_SHUTDOWN",
+    "start_date": "2017-08-25",
+    "confirmation_date": "2017-08-26",
+    "end_date": "2017-09-04",
+    "description": "Hurricane Harvey flooding closed port until early September"
+  },
+  {
+    "node_id": "MSY-001",
+    "event_type": "HURRICANE_SHUTDOWN",
+    "start_date": "2021-08-29",
+    "confirmation_date": "2021-08-30",
+    "end_date": "2021-09-02",
+    "description": "Hurricane Ida led to quick resumption of cargo ops after 4 days"
+  },
+  {
+    "node_id": "BOM-001",
+    "event_type": "MONSOON_FLOODING",
+    "start_date": "2021-07-22",
+    "confirmation_date": "2021-07-24",
+    "end_date": "2021-08-01",
+    "description": "Monsoon rains causing submerged streets and flooding disruptions"
+  },
+  {
+    "node_id": "BNE-001",
+    "event_type": "FLOOD_CLOSURE",
+    "start_date": "2022-02-25",
+    "confirmation_date": "2022-02-26",
+    "end_date": "2022-03-04",
+    "description": "Heavy rains and flooding suspending all vessel movements"
+  },
+  {
+    "node_id": "FEL-001",
+    "event_type": "DOCKWORKER_STRIKE",
+    "start_date": "2022-08-21",
+    "confirmation_date": "2022-08-21",
+    "end_date": "2022-08-29",
+    "description": "Dockworker strike over pay, lasting 8 days"
+  },
+  {
+    "node_id": "LIV-001",
+    "event_type": "STRIKE_DISRUPTION",
+    "start_date": "2022-09-19",
+    "confirmation_date": "2022-09-19",
+    "end_date": "2022-10-03",
+    "description": "Dockworker strike action disrupting operations"
+  },
+  {
+    "node_id": "HAM-001",
+    "event_type": "LABOR_SLOWDOWN",
+    "start_date": "2023-03-27",
+    "confirmation_date": "2023-03-27",
+    "end_date": "2023-03-24",
+    "description": "Public employee strikes closing port for departures until March 24"
+  },
+  {
+    "node_id": "ODS-001",
+    "event_type": "WAR_SHUTDOWN",
+    "start_date": "2022-02-24",
+    "confirmation_date": "2022-02-24",
+    "end_date": "2023-07-01",
+    "description": "Russia-Ukraine war leading to port shutdown and strikes"
+  },
+  {
+    "node_id": "MAR-001",
+    "event_type": "PORT_DESTRUCTION",
+    "start_date": "2022-02-26",
+    "confirmation_date": "2022-03-01",
+    "end_date": "2022-05-01",
+    "description": "Russian siege and bombardment destroying port infrastructure"
+  },
+  {
+    "node_id": "BEY-001",
+    "event_type": "EXPLOSION_SHUTDOWN",
+    "start_date": "2020-08-04",
+    "confirmation_date": "2020-08-04",
+    "end_date": "2020-08-14",
+    "description": "Massive ammonium nitrate explosion destroying port sections"
+  },
+  {
+    "node_id": "ADN-001",
+    "event_type": "CONFLICT_DISRUPTION",
+    "start_date": "2018-06-01",
+    "confirmation_date": "2018-06-10",
+    "end_date": "2018-06-30",
+    "description": "Battle between factions causing port disruptions (adjusted to June clashes)"
+  },
+  {
+    "node_id": "SUD-001",
+    "event_type": "POLITICAL_UNREST",
+    "start_date": "2023-04-15",
+    "confirmation_date": "2023-04-20",
+    "end_date": "2023-05-01",
+    "description": "Civil war strikes and RSF attacks on port facilities"
+  },
+  {
+    "node_id": "STS-001",
+    "event_type": "EXPORT_CONGESTION",
+    "start_date": "2023-02-01",
+    "confirmation_date": "2023-02-15",
+    "end_date": "2023-04-01",
+    "description": "Soy export congestion from bumper crop volumes"
+  },
+  {
+    "node_id": "PRG-001",
+    "event_type": "AGRICULTURAL_BACKLOG",
+    "start_date": "2023-03-01",
+    "confirmation_date": "2023-03-10",
+    "end_date": "2023-04-01",
+    "description": "High agricultural exports including soy causing backlogs"
+  },
+  {
+    "node_id": "RBA-001",
+    "event_type": "COAL_BOTTLENECKS",
+    "start_date": "2022-10-01",
+    "confirmation_date": "2022-10-15",
+    "end_date": "2023-01-01",
+    "description": "Rail bottlenecks limiting coal exports through terminal"
+  },
+  {
+    "node_id": "RTM-001",
+    "event_type": "NO_DISRUPTION",
+    "start_date": "2022-01-01",
+    "confirmation_date": "2022-03-31",
+    "end_date": "2022-03-31",
+    "description": "Control case: throughput virtually unchanged despite global issues"
+  },
+  {
+    "node_id": "SIN-001",
+    "event_type": "NO_FAILURE",
+    "start_date": "2023-01-01",
+    "confirmation_date": "2023-03-31",
+    "end_date": "2023-03-31",
+    "description": "Control case: high load handled without major failure"
+  }
+]

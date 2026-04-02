@@ -1,0 +1,5498 @@
+{
+  "event_results": [
+    {
+      "node_id": "LAX-001",
+      "event_type": "CONGESTION",
+      "start_date": "2021-09-15",
+      "confirmation_date": "2021-10-01",
+      "end_date": "2022-02-01",
+      "first_watch_date": null,
+      "first_warning_date": null,
+      "first_critical_date": null,
+      "lead_time_days": null,
+      "outcome": "FALSE_NEGATIVE",
+      "posture_timeline": [
+        {
+          "date": "2021-09-01",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-02",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-03",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-04",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-05",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-06",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-07",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-08",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-09",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-10",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-11",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-12",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-13",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-14",
+          "posture": "NORMAL",
+          "oci": 0.9977321428571428
+        },
+        {
+          "date": "2021-09-15",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-16",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-17",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-18",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-19",
+          "posture": "NORMAL",
+          "oci": 0.9851071428571428
+        },
+        {
+          "date": "2021-09-20",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-21",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-22",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-23",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-24",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-25",
+          "posture": "NORMAL",
+          "oci": 0.9921613095238095
+        },
+        {
+          "date": "2021-09-26",
+          "posture": "NORMAL",
+          "oci": 0.9745154761904762
+        },
+        {
+          "date": "2021-09-27",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-28",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-29",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-30",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-10-01",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-10-02",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-10-03",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-10-04",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-10-05",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-10-06",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-10-07",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-10-08",
+          "posture": "NORMAL",
+          "oci": 0.9623279761904762
+        },
+        {
+          "date": "2021-10-09",
+          "posture": "NORMAL",
+          "oci": 0.9726238095238096
+        },
+        {
+          "date": "2021-10-10",
+          "posture": "NORMAL",
+          "oci": 0.9863571428571428
+        },
+        {
+          "date": "2021-10-11",
+          "posture": "NORMAL",
+          "oci": 0.934189880952381
+        }
+      ]
+    },
+    {
+      "node_id": "LGB-001",
+      "event_type": "CONGESTION",
+      "start_date": "2021-09-15",
+      "confirmation_date": "2021-10-01",
+      "end_date": "2022-02-01",
+      "first_watch_date": null,
+      "first_warning_date": "2021-09-01",
+      "first_critical_date": null,
+      "lead_time_days": 30,
+      "outcome": "TRUE_POSITIVE",
+      "posture_timeline": [
+        {
+          "date": "2021-09-01",
+          "posture": "WARNING",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-02",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-03",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-04",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-05",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-06",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-07",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-08",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-09",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-10",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-11",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-12",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-13",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-14",
+          "posture": "NORMAL",
+          "oci": 0.9977321428571428
+        },
+        {
+          "date": "2021-09-15",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-16",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-17",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-18",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-19",
+          "posture": "NORMAL",
+          "oci": 0.9851071428571428
+        },
+        {
+          "date": "2021-09-20",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-21",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-22",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-23",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-24",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-25",
+          "posture": "NORMAL",
+          "oci": 0.9921613095238095
+        },
+        {
+          "date": "2021-09-26",
+          "posture": "NORMAL",
+          "oci": 0.9745154761904762
+        },
+        {
+          "date": "2021-09-27",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-28",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-29",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-30",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-10-01",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-10-02",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-10-03",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-10-04",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-10-05",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-10-06",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-10-07",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-10-08",
+          "posture": "NORMAL",
+          "oci": 0.9623279761904762
+        },
+        {
+          "date": "2021-10-09",
+          "posture": "NORMAL",
+          "oci": 0.9726238095238096
+        },
+        {
+          "date": "2021-10-10",
+          "posture": "NORMAL",
+          "oci": 0.9863571428571428
+        },
+        {
+          "date": "2021-10-11",
+          "posture": "NORMAL",
+          "oci": 0.934189880952381
+        }
+      ]
+    },
+    {
+      "node_id": "SHA-001",
+      "event_type": "COVID_DISRUPTION",
+      "start_date": "2022-03-28",
+      "confirmation_date": "2022-04-01",
+      "end_date": "2022-05-01",
+      "first_watch_date": null,
+      "first_warning_date": null,
+      "first_critical_date": null,
+      "lead_time_days": null,
+      "outcome": "FALSE_NEGATIVE",
+      "posture_timeline": [
+        {
+          "date": "2022-03-02",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-03-03",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-03-04",
+          "posture": "NORMAL",
+          "oci": 0.995425
+        },
+        {
+          "date": "2022-03-05",
+          "posture": "NORMAL",
+          "oci": 0.9949166666666667
+        },
+        {
+          "date": "2022-03-06",
+          "posture": "NORMAL",
+          "oci": 0.9985333333333334
+        },
+        {
+          "date": "2022-03-07",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-03-08",
+          "posture": "NORMAL",
+          "oci": 0.9757285714285714
+        },
+        {
+          "date": "2022-03-09",
+          "posture": "NORMAL",
+          "oci": 0.9728035714285714
+        },
+        {
+          "date": "2022-03-10",
+          "posture": "NORMAL",
+          "oci": 0.9723869047619048
+        },
+        {
+          "date": "2022-03-11",
+          "posture": "NORMAL",
+          "oci": 0.9892369047619047
+        },
+        {
+          "date": "2022-03-12",
+          "posture": "NORMAL",
+          "oci": 0.9939119047619047
+        },
+        {
+          "date": "2022-03-13",
+          "posture": "NORMAL",
+          "oci": 0.9979869047619048
+        },
+        {
+          "date": "2022-03-14",
+          "posture": "NORMAL",
+          "oci": 0.9802452380952381
+        },
+        {
+          "date": "2022-03-15",
+          "posture": "NORMAL",
+          "oci": 0.9747035714285714
+        },
+        {
+          "date": "2022-03-16",
+          "posture": "NORMAL",
+          "oci": 0.9996619047619048
+        },
+        {
+          "date": "2022-03-17",
+          "posture": "NORMAL",
+          "oci": 0.9241452380952381
+        },
+        {
+          "date": "2022-03-18",
+          "posture": "NORMAL",
+          "oci": 0.9352071428571429
+        },
+        {
+          "date": "2022-03-19",
+          "posture": "NORMAL",
+          "oci": 0.9703369047619048
+        },
+        {
+          "date": "2022-03-20",
+          "posture": "NORMAL",
+          "oci": 0.9512666666666667
+        },
+        {
+          "date": "2022-03-21",
+          "posture": "NORMAL",
+          "oci": 0.9025
+        },
+        {
+          "date": "2022-03-22",
+          "posture": "NORMAL",
+          "oci": 0.9603702380952381
+        },
+        {
+          "date": "2022-03-23",
+          "posture": "NORMAL",
+          "oci": 0.9740869047619047
+        },
+        {
+          "date": "2022-03-24",
+          "posture": "NORMAL",
+          "oci": 0.9354654761904762
+        },
+        {
+          "date": "2022-03-25",
+          "posture": "NORMAL",
+          "oci": 0.9140785714285714
+        },
+        {
+          "date": "2022-03-26",
+          "posture": "NORMAL",
+          "oci": 0.988375
+        },
+        {
+          "date": "2022-03-27",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-03-28",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-03-29",
+          "posture": "NORMAL",
+          "oci": 0.9745369047619048
+        },
+        {
+          "date": "2022-03-30",
+          "posture": "NORMAL",
+          "oci": 0.9837452380952381
+        },
+        {
+          "date": "2022-03-31",
+          "posture": "NORMAL",
+          "oci": 0.9549452380952381
+        },
+        {
+          "date": "2022-04-01",
+          "posture": "NORMAL",
+          "oci": 0.9681785714285714
+        },
+        {
+          "date": "2022-04-02",
+          "posture": "NORMAL",
+          "oci": 0.9789285714285714
+        },
+        {
+          "date": "2022-04-03",
+          "posture": "NORMAL",
+          "oci": 0.918577380952381
+        },
+        {
+          "date": "2022-04-04",
+          "posture": "NORMAL",
+          "oci": 0.919702380952381
+        },
+        {
+          "date": "2022-04-05",
+          "posture": "NORMAL",
+          "oci": 0.9227773809523809
+        },
+        {
+          "date": "2022-04-06",
+          "posture": "NORMAL",
+          "oci": 0.9864285714285714
+        },
+        {
+          "date": "2022-04-07",
+          "posture": "NORMAL",
+          "oci": 0.9761488095238096
+        },
+        {
+          "date": "2022-04-08",
+          "posture": "NORMAL",
+          "oci": 0.9913869047619047
+        },
+        {
+          "date": "2022-04-09",
+          "posture": "NORMAL",
+          "oci": 0.9915535714285715
+        },
+        {
+          "date": "2022-04-10",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-04-11",
+          "posture": "NORMAL",
+          "oci": 1.0
+        }
+      ]
+    },
+    {
+      "node_id": "NGB-001",
+      "event_type": "COVID_SHUTDOWN",
+      "start_date": "2021-08-11",
+      "confirmation_date": "2021-08-13",
+      "end_date": "2021-09-01",
+      "first_watch_date": null,
+      "first_warning_date": null,
+      "first_critical_date": null,
+      "lead_time_days": null,
+      "outcome": "FALSE_NEGATIVE",
+      "posture_timeline": [
+        {
+          "date": "2021-07-14",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-07-15",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-07-16",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-07-17",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-07-18",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-07-19",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-07-20",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-07-21",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-07-22",
+          "posture": "NORMAL",
+          "oci": 0.9874071428571429
+        },
+        {
+          "date": "2021-07-23",
+          "posture": "NORMAL",
+          "oci": 0.9955119047619048
+        },
+        {
+          "date": "2021-07-24",
+          "posture": "NORMAL",
+          "oci": 0.948220238095238
+        },
+        {
+          "date": "2021-07-25",
+          "posture": "NORMAL",
+          "oci": 0.9295119047619047
+        },
+        {
+          "date": "2021-07-26",
+          "posture": "NORMAL",
+          "oci": 0.9757916666666667
+        },
+        {
+          "date": "2021-07-27",
+          "posture": "NORMAL",
+          "oci": 0.9953202380952382
+        },
+        {
+          "date": "2021-07-28",
+          "posture": "NORMAL",
+          "oci": 0.9998535714285715
+        },
+        {
+          "date": "2021-07-29",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-07-30",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-07-31",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-01",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-02",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-03",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-04",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-05",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-06",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-07",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-08",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-09",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-10",
+          "posture": "NORMAL",
+          "oci": 0.9843452380952381
+        },
+        {
+          "date": "2021-08-11",
+          "posture": "NORMAL",
+          "oci": 0.9865654761904762
+        },
+        {
+          "date": "2021-08-12",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-13",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-14",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-15",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-16",
+          "posture": "NORMAL",
+          "oci": 0.9979083333333334
+        },
+        {
+          "date": "2021-08-17",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-18",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-19",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-20",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-21",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-22",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-23",
+          "posture": "NORMAL",
+          "oci": 1.0
+        }
+      ]
+    },
+    {
+      "node_id": "YAN-001",
+      "event_type": "COVID_CONGESTION",
+      "start_date": "2021-05-24",
+      "confirmation_date": "2021-06-01",
+      "end_date": "2021-07-01",
+      "first_watch_date": null,
+      "first_warning_date": null,
+      "first_critical_date": null,
+      "lead_time_days": null,
+      "outcome": "FALSE_NEGATIVE",
+      "posture_timeline": [
+        {
+          "date": "2021-05-02",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-05-03",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-05-04",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-05-05",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-05-06",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-05-07",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-05-08",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-05-09",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-05-10",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-05-11",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-05-12",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-05-13",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-05-14",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-05-15",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-05-16",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-05-17",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-05-18",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-05-19",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-05-20",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-05-21",
+          "posture": "NORMAL",
+          "oci": 0.9779821428571429
+        },
+        {
+          "date": "2021-05-22",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-05-23",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-05-24",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-05-25",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-05-26",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-05-27",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-05-28",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-05-29",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-05-30",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-05-31",
+          "posture": "NORMAL",
+          "oci": 0.988370238095238
+        },
+        {
+          "date": "2021-06-01",
+          "posture": "NORMAL",
+          "oci": 0.9926119047619048
+        },
+        {
+          "date": "2021-06-02",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-06-03",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-06-04",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-06-05",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-06-06",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-06-07",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-06-08",
+          "posture": "NORMAL",
+          "oci": 0.9980071428571429
+        },
+        {
+          "date": "2021-06-09",
+          "posture": "NORMAL",
+          "oci": 0.9724690476190476
+        },
+        {
+          "date": "2021-06-10",
+          "posture": "NORMAL",
+          "oci": 0.9931904761904762
+        },
+        {
+          "date": "2021-06-11",
+          "posture": "NORMAL",
+          "oci": 1.0
+        }
+      ]
+    },
+    {
+      "node_id": "SUE-001",
+      "event_type": "GROUNDING",
+      "start_date": "2021-03-23",
+      "confirmation_date": "2021-03-23",
+      "end_date": "2021-03-29",
+      "first_watch_date": null,
+      "first_warning_date": "2021-02-23",
+      "first_critical_date": null,
+      "lead_time_days": 28,
+      "outcome": "TRUE_POSITIVE",
+      "posture_timeline": [
+        {
+          "date": "2021-02-21",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-02-22",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-02-23",
+          "posture": "WARNING",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-02-24",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-02-25",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-02-26",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-02-27",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-02-28",
+          "posture": "NORMAL",
+          "oci": 0.9765035714285715
+        },
+        {
+          "date": "2021-03-01",
+          "posture": "NORMAL",
+          "oci": 0.9507738095238095
+        },
+        {
+          "date": "2021-03-02",
+          "posture": "NORMAL",
+          "oci": 0.9773119047619048
+        },
+        {
+          "date": "2021-03-03",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-03-04",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-03-05",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-03-06",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-03-07",
+          "posture": "NORMAL",
+          "oci": 0.9660535714285714
+        },
+        {
+          "date": "2021-03-08",
+          "posture": "NORMAL",
+          "oci": 0.9993
+        },
+        {
+          "date": "2021-03-09",
+          "posture": "NORMAL",
+          "oci": 0.9963869047619047
+        },
+        {
+          "date": "2021-03-10",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-03-11",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-03-12",
+          "posture": "NORMAL",
+          "oci": 0.9961666666666666
+        },
+        {
+          "date": "2021-03-13",
+          "posture": "NORMAL",
+          "oci": 0.9493404761904762
+        },
+        {
+          "date": "2021-03-14",
+          "posture": "NORMAL",
+          "oci": 0.9480071428571428
+        },
+        {
+          "date": "2021-03-15",
+          "posture": "NORMAL",
+          "oci": 0.9353440476190477
+        },
+        {
+          "date": "2021-03-16",
+          "posture": "NORMAL",
+          "oci": 0.9624321428571428
+        },
+        {
+          "date": "2021-03-17",
+          "posture": "NORMAL",
+          "oci": 0.9222607142857143
+        },
+        {
+          "date": "2021-03-18",
+          "posture": "NORMAL",
+          "oci": 0.9555571428571429
+        },
+        {
+          "date": "2021-03-19",
+          "posture": "NORMAL",
+          "oci": 0.9565154761904762
+        },
+        {
+          "date": "2021-03-20",
+          "posture": "NORMAL",
+          "oci": 0.9848071428571429
+        },
+        {
+          "date": "2021-03-21",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-03-22",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-03-23",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-03-24",
+          "posture": "NORMAL",
+          "oci": 0.9984833333333334
+        },
+        {
+          "date": "2021-03-25",
+          "posture": "NORMAL",
+          "oci": 0.9768452380952382
+        },
+        {
+          "date": "2021-03-26",
+          "posture": "NORMAL",
+          "oci": 0.9723702380952381
+        },
+        {
+          "date": "2021-03-27",
+          "posture": "NORMAL",
+          "oci": 0.9730369047619047
+        },
+        {
+          "date": "2021-03-28",
+          "posture": "NORMAL",
+          "oci": 0.971845238095238
+        },
+        {
+          "date": "2021-03-29",
+          "posture": "NORMAL",
+          "oci": 0.997025
+        },
+        {
+          "date": "2021-03-30",
+          "posture": "NORMAL",
+          "oci": 0.9705952380952381
+        },
+        {
+          "date": "2021-03-31",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-04-01",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-04-02",
+          "posture": "NORMAL",
+          "oci": 1.0
+        }
+      ]
+    },
+    {
+      "node_id": "PAN-001",
+      "event_type": "DROUGHT_RESTRICTIONS",
+      "start_date": "2023-06-01",
+      "confirmation_date": "2023-07-15",
+      "end_date": "2024-01-01",
+      "first_watch_date": null,
+      "first_warning_date": null,
+      "first_critical_date": null,
+      "lead_time_days": null,
+      "outcome": "FALSE_NEGATIVE",
+      "posture_timeline": [
+        {
+          "date": "2023-06-15",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-06-16",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-06-17",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-06-18",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-06-19",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-06-20",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-06-21",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-06-22",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-06-23",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-06-24",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-06-25",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-06-26",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-06-27",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-06-28",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-06-29",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-06-30",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-07-01",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-07-02",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-07-03",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-07-04",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-07-05",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-07-06",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-07-07",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-07-08",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-07-09",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-07-10",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-07-11",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-07-12",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-07-13",
+          "posture": "NORMAL",
+          "oci": 0.9940202380952381
+        },
+        {
+          "date": "2023-07-14",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-07-15",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-07-16",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-07-17",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-07-18",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-07-19",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-07-20",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-07-21",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-07-22",
+          "posture": "NORMAL",
+          "oci": 0.9818035714285714
+        },
+        {
+          "date": "2023-07-23",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-07-24",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-07-25",
+          "posture": "NORMAL",
+          "oci": 1.0
+        }
+      ]
+    },
+    {
+      "node_id": "PAN-001",
+      "event_type": "VESSEL_BACKLOG",
+      "start_date": "2023-08-01",
+      "confirmation_date": "2023-08-15",
+      "end_date": "2023-10-01",
+      "first_watch_date": null,
+      "first_warning_date": null,
+      "first_critical_date": null,
+      "lead_time_days": null,
+      "outcome": "FALSE_NEGATIVE",
+      "posture_timeline": [
+        {
+          "date": "2023-07-16",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-07-17",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-07-18",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-07-19",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-07-20",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-07-21",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-07-22",
+          "posture": "NORMAL",
+          "oci": 0.9818035714285714
+        },
+        {
+          "date": "2023-07-23",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-07-24",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-07-25",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-07-26",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-07-27",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-07-28",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-07-29",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-07-30",
+          "posture": "NORMAL",
+          "oci": 0.9980619047619048
+        },
+        {
+          "date": "2023-07-31",
+          "posture": "NORMAL",
+          "oci": 0.9689285714285715
+        },
+        {
+          "date": "2023-08-01",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-08-02",
+          "posture": "NORMAL",
+          "oci": 0.9878821428571429
+        },
+        {
+          "date": "2023-08-03",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-08-04",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-08-05",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-08-06",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-08-07",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-08-08",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-08-09",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-08-10",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-08-11",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-08-12",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-08-13",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-08-14",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-08-15",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-08-16",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-08-17",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-08-18",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-08-19",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-08-20",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-08-21",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-08-22",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-08-23",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-08-24",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-08-25",
+          "posture": "NORMAL",
+          "oci": 1.0
+        }
+      ]
+    },
+    {
+      "node_id": "HOU-001",
+      "event_type": "HURRICANE_SHUTDOWN",
+      "start_date": "2017-08-25",
+      "confirmation_date": "2017-08-26",
+      "end_date": "2017-09-04",
+      "first_watch_date": null,
+      "first_warning_date": null,
+      "first_critical_date": null,
+      "lead_time_days": null,
+      "outcome": "FALSE_NEGATIVE",
+      "posture_timeline": [
+        {
+          "date": "2017-07-27",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2017-07-28",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2017-07-29",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2017-07-30",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2017-07-31",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2017-08-01",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2017-08-02",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2017-08-03",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2017-08-04",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2017-08-05",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2017-08-06",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2017-08-07",
+          "posture": "NORMAL",
+          "oci": 0.9657619047619048
+        },
+        {
+          "date": "2017-08-08",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2017-08-09",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2017-08-10",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2017-08-11",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2017-08-12",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2017-08-13",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2017-08-14",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2017-08-15",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2017-08-16",
+          "posture": "NORMAL",
+          "oci": 0.9850571428571429
+        },
+        {
+          "date": "2017-08-17",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2017-08-18",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2017-08-19",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2017-08-20",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2017-08-21",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2017-08-22",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2017-08-23",
+          "posture": "NORMAL",
+          "oci": 0.9885654761904762
+        },
+        {
+          "date": "2017-08-24",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2017-08-25",
+          "posture": "NORMAL",
+          "oci": 0.8792440476190476
+        },
+        {
+          "date": "2017-08-26",
+          "posture": "NORMAL",
+          "oci": 0.9284702380952381
+        },
+        {
+          "date": "2017-08-27",
+          "posture": "NORMAL",
+          "oci": 0.9650833333333333
+        },
+        {
+          "date": "2017-08-28",
+          "posture": "NORMAL",
+          "oci": 0.974375
+        },
+        {
+          "date": "2017-08-29",
+          "posture": "NORMAL",
+          "oci": 0.9880833333333333
+        },
+        {
+          "date": "2017-08-30",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2017-08-31",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2017-09-01",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2017-09-02",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2017-09-03",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2017-09-04",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2017-09-05",
+          "posture": "NORMAL",
+          "oci": 1.0
+        }
+      ]
+    },
+    {
+      "node_id": "MSY-001",
+      "event_type": "HURRICANE_SHUTDOWN",
+      "start_date": "2021-08-29",
+      "confirmation_date": "2021-08-30",
+      "end_date": "2021-09-02",
+      "first_watch_date": null,
+      "first_warning_date": "2021-08-19",
+      "first_critical_date": null,
+      "lead_time_days": 11,
+      "outcome": "TRUE_POSITIVE",
+      "posture_timeline": [
+        {
+          "date": "2021-07-31",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-01",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-02",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-03",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-04",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-05",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-06",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-07",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-08",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-09",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-10",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-11",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-12",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-13",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-14",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-15",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-16",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-17",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-18",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-19",
+          "posture": "WARNING",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-20",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-21",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-22",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-23",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-24",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-25",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-26",
+          "posture": "NORMAL",
+          "oci": 0.9777071428571429
+        },
+        {
+          "date": "2021-08-27",
+          "posture": "NORMAL",
+          "oci": 0.9429904761904762
+        },
+        {
+          "date": "2021-08-28",
+          "posture": "NORMAL",
+          "oci": 0.9940916666666667
+        },
+        {
+          "date": "2021-08-29",
+          "posture": "NORMAL",
+          "oci": 0.8844404761904762
+        },
+        {
+          "date": "2021-08-30",
+          "posture": "NORMAL",
+          "oci": 0.9285202380952381
+        },
+        {
+          "date": "2021-08-31",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-01",
+          "posture": "NORMAL",
+          "oci": 0.9742940476190476
+        },
+        {
+          "date": "2021-09-02",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-03",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-04",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-05",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-06",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-07",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-08",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-09-09",
+          "posture": "NORMAL",
+          "oci": 1.0
+        }
+      ]
+    },
+    {
+      "node_id": "BOM-001",
+      "event_type": "MONSOON_FLOODING",
+      "start_date": "2021-07-22",
+      "confirmation_date": "2021-07-24",
+      "end_date": "2021-08-01",
+      "first_watch_date": null,
+      "first_warning_date": null,
+      "first_critical_date": null,
+      "lead_time_days": null,
+      "outcome": "FALSE_NEGATIVE",
+      "posture_timeline": [
+        {
+          "date": "2021-06-24",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-06-25",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-06-26",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-06-27",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-06-28",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-06-29",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-06-30",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-07-01",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-07-02",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-07-03",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-07-04",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-07-05",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-07-06",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-07-07",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-07-08",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-07-09",
+          "posture": "NORMAL",
+          "oci": 0.9777154761904763
+        },
+        {
+          "date": "2021-07-10",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-07-11",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-07-12",
+          "posture": "NORMAL",
+          "oci": 0.9251904761904762
+        },
+        {
+          "date": "2021-07-13",
+          "posture": "NORMAL",
+          "oci": 0.9711285714285715
+        },
+        {
+          "date": "2021-07-14",
+          "posture": "NORMAL",
+          "oci": 0.9979952380952382
+        },
+        {
+          "date": "2021-07-15",
+          "posture": "NORMAL",
+          "oci": 0.9552202380952381
+        },
+        {
+          "date": "2021-07-16",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-07-17",
+          "posture": "NORMAL",
+          "oci": 0.9880416666666667
+        },
+        {
+          "date": "2021-07-18",
+          "posture": "NORMAL",
+          "oci": 0.9825
+        },
+        {
+          "date": "2021-07-19",
+          "posture": "NORMAL",
+          "oci": 0.982375
+        },
+        {
+          "date": "2021-07-20",
+          "posture": "NORMAL",
+          "oci": 0.9858333333333333
+        },
+        {
+          "date": "2021-07-21",
+          "posture": "NORMAL",
+          "oci": 0.9830833333333333
+        },
+        {
+          "date": "2021-07-22",
+          "posture": "NORMAL",
+          "oci": 0.9926
+        },
+        {
+          "date": "2021-07-23",
+          "posture": "NORMAL",
+          "oci": 0.9878750000000001
+        },
+        {
+          "date": "2021-07-24",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-07-25",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-07-26",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-07-27",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-07-28",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-07-29",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-07-30",
+          "posture": "NORMAL",
+          "oci": 0.9945452380952381
+        },
+        {
+          "date": "2021-07-31",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-01",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-02",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2021-08-03",
+          "posture": "NORMAL",
+          "oci": 1.0
+        }
+      ]
+    },
+    {
+      "node_id": "BNE-001",
+      "event_type": "FLOOD_CLOSURE",
+      "start_date": "2022-02-25",
+      "confirmation_date": "2022-02-26",
+      "end_date": "2022-03-04",
+      "first_watch_date": null,
+      "first_warning_date": null,
+      "first_critical_date": null,
+      "lead_time_days": null,
+      "outcome": "FALSE_NEGATIVE",
+      "posture_timeline": [
+        {
+          "date": "2022-01-27",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-01-28",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-01-29",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-01-30",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-01-31",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-02-01",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-02-02",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-02-03",
+          "posture": "NORMAL",
+          "oci": 0.9704285714285714
+        },
+        {
+          "date": "2022-02-04",
+          "posture": "NORMAL",
+          "oci": 0.9967571428571429
+        },
+        {
+          "date": "2022-02-05",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-02-06",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-02-07",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-02-08",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-02-09",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-02-10",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-02-11",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-02-12",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-02-13",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-02-14",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-02-15",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-02-16",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-02-17",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-02-18",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-02-19",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-02-20",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-02-21",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-02-22",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-02-23",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-02-24",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-02-25",
+          "posture": "NORMAL",
+          "oci": 0.9193154761904762
+        },
+        {
+          "date": "2022-02-26",
+          "posture": "NORMAL",
+          "oci": 0.97675
+        },
+        {
+          "date": "2022-02-27",
+          "posture": "NORMAL",
+          "oci": 0.9870833333333333
+        },
+        {
+          "date": "2022-02-28",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-03-01",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-03-02",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-03-03",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-03-04",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-03-05",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-03-06",
+          "posture": "NORMAL",
+          "oci": 0.972952380952381
+        },
+        {
+          "date": "2022-03-07",
+          "posture": "NORMAL",
+          "oci": 0.9842690476190477
+        },
+        {
+          "date": "2022-03-08",
+          "posture": "NORMAL",
+          "oci": 1.0
+        }
+      ]
+    },
+    {
+      "node_id": "FEL-001",
+      "event_type": "DOCKWORKER_STRIKE",
+      "start_date": "2022-08-21",
+      "confirmation_date": "2022-08-21",
+      "end_date": "2022-08-29",
+      "first_watch_date": null,
+      "first_warning_date": null,
+      "first_critical_date": null,
+      "lead_time_days": null,
+      "outcome": "FALSE_NEGATIVE",
+      "posture_timeline": [
+        {
+          "date": "2022-07-22",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-07-23",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-07-24",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-07-25",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-07-26",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-07-27",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-07-28",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-07-29",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-07-30",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-07-31",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-08-01",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-08-02",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-08-03",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-08-04",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-08-05",
+          "posture": "NORMAL",
+          "oci": 0.9959119047619047
+        },
+        {
+          "date": "2022-08-06",
+          "posture": "NORMAL",
+          "oci": 0.9982202380952381
+        },
+        {
+          "date": "2022-08-07",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-08-08",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-08-09",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-08-10",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-08-11",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-08-12",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-08-13",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-08-14",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-08-15",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-08-16",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-08-17",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-08-18",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-08-19",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-08-20",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-08-21",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-08-22",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-08-23",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-08-24",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-08-25",
+          "posture": "NORMAL",
+          "oci": 0.9958535714285714
+        },
+        {
+          "date": "2022-08-26",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-08-27",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-08-28",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-08-29",
+          "posture": "NORMAL",
+          "oci": 0.9916535714285715
+        },
+        {
+          "date": "2022-08-30",
+          "posture": "NORMAL",
+          "oci": 0.9966702380952381
+        },
+        {
+          "date": "2022-08-31",
+          "posture": "NORMAL",
+          "oci": 0.9642904761904763
+        }
+      ]
+    },
+    {
+      "node_id": "LIV-001",
+      "event_type": "STRIKE_DISRUPTION",
+      "start_date": "2022-09-19",
+      "confirmation_date": "2022-09-19",
+      "end_date": "2022-10-03",
+      "first_watch_date": null,
+      "first_warning_date": null,
+      "first_critical_date": null,
+      "lead_time_days": null,
+      "outcome": "FALSE_NEGATIVE",
+      "posture_timeline": [
+        {
+          "date": "2022-08-20",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-08-21",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-08-22",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-08-23",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-08-24",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-08-25",
+          "posture": "NORMAL",
+          "oci": 0.9863452380952381
+        },
+        {
+          "date": "2022-08-26",
+          "posture": "NORMAL",
+          "oci": 0.9931369047619047
+        },
+        {
+          "date": "2022-08-27",
+          "posture": "NORMAL",
+          "oci": 0.9662654761904762
+        },
+        {
+          "date": "2022-08-28",
+          "posture": "NORMAL",
+          "oci": 0.9873952380952381
+        },
+        {
+          "date": "2022-08-29",
+          "posture": "NORMAL",
+          "oci": 0.9885952380952381
+        },
+        {
+          "date": "2022-08-30",
+          "posture": "NORMAL",
+          "oci": 0.9756369047619048
+        },
+        {
+          "date": "2022-08-31",
+          "posture": "NORMAL",
+          "oci": 0.9816285714285714
+        },
+        {
+          "date": "2022-09-01",
+          "posture": "NORMAL",
+          "oci": 0.9844619047619048
+        },
+        {
+          "date": "2022-09-02",
+          "posture": "NORMAL",
+          "oci": 0.9586154761904762
+        },
+        {
+          "date": "2022-09-03",
+          "posture": "NORMAL",
+          "oci": 0.9866535714285715
+        },
+        {
+          "date": "2022-09-04",
+          "posture": "NORMAL",
+          "oci": 0.9742369047619048
+        },
+        {
+          "date": "2022-09-05",
+          "posture": "NORMAL",
+          "oci": 0.9613988095238095
+        },
+        {
+          "date": "2022-09-06",
+          "posture": "NORMAL",
+          "oci": 0.9791869047619047
+        },
+        {
+          "date": "2022-09-07",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-09-08",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-09-09",
+          "posture": "NORMAL",
+          "oci": 0.9780785714285715
+        },
+        {
+          "date": "2022-09-10",
+          "posture": "NORMAL",
+          "oci": 0.9851785714285715
+        },
+        {
+          "date": "2022-09-11",
+          "posture": "NORMAL",
+          "oci": 0.9964583333333333
+        },
+        {
+          "date": "2022-09-12",
+          "posture": "NORMAL",
+          "oci": 0.970795238095238
+        },
+        {
+          "date": "2022-09-13",
+          "posture": "NORMAL",
+          "oci": 0.9776202380952381
+        },
+        {
+          "date": "2022-09-14",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-09-15",
+          "posture": "NORMAL",
+          "oci": 0.99915
+        },
+        {
+          "date": "2022-09-16",
+          "posture": "NORMAL",
+          "oci": 0.999125
+        },
+        {
+          "date": "2022-09-17",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-09-18",
+          "posture": "NORMAL",
+          "oci": 0.9670702380952381
+        },
+        {
+          "date": "2022-09-19",
+          "posture": "NORMAL",
+          "oci": 0.9777202380952381
+        },
+        {
+          "date": "2022-09-20",
+          "posture": "NORMAL",
+          "oci": 0.9821119047619048
+        },
+        {
+          "date": "2022-09-21",
+          "posture": "NORMAL",
+          "oci": 0.9760202380952381
+        },
+        {
+          "date": "2022-09-22",
+          "posture": "NORMAL",
+          "oci": 0.9460869047619047
+        },
+        {
+          "date": "2022-09-23",
+          "posture": "NORMAL",
+          "oci": 0.9741285714285715
+        },
+        {
+          "date": "2022-09-24",
+          "posture": "NORMAL",
+          "oci": 0.9755452380952381
+        },
+        {
+          "date": "2022-09-25",
+          "posture": "NORMAL",
+          "oci": 0.9663619047619048
+        },
+        {
+          "date": "2022-09-26",
+          "posture": "NORMAL",
+          "oci": 0.9264321428571429
+        },
+        {
+          "date": "2022-09-27",
+          "posture": "NORMAL",
+          "oci": 0.9586285714285714
+        },
+        {
+          "date": "2022-09-28",
+          "posture": "NORMAL",
+          "oci": 0.9644369047619048
+        },
+        {
+          "date": "2022-09-29",
+          "posture": "NORMAL",
+          "oci": 0.9713785714285714
+        }
+      ]
+    },
+    {
+      "node_id": "HAM-001",
+      "event_type": "LABOR_SLOWDOWN",
+      "start_date": "2023-03-27",
+      "confirmation_date": "2023-03-27",
+      "end_date": "2023-03-24",
+      "first_watch_date": null,
+      "first_warning_date": "2023-02-25",
+      "first_critical_date": null,
+      "lead_time_days": 30,
+      "outcome": "TRUE_POSITIVE",
+      "posture_timeline": [
+        {
+          "date": "2023-02-25",
+          "posture": "WARNING",
+          "oci": 0.993575
+        },
+        {
+          "date": "2023-02-26",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-27",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-28",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-01",
+          "posture": "WARNING",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-02",
+          "posture": "WARNING",
+          "oci": 0.9827619047619047
+        },
+        {
+          "date": "2023-03-03",
+          "posture": "WARNING",
+          "oci": 0.9485488095238095
+        },
+        {
+          "date": "2023-03-04",
+          "posture": "WARNING",
+          "oci": 0.9673285714285714
+        },
+        {
+          "date": "2023-03-05",
+          "posture": "WARNING",
+          "oci": 0.9709202380952381
+        },
+        {
+          "date": "2023-03-06",
+          "posture": "WARNING",
+          "oci": 0.9751119047619048
+        },
+        {
+          "date": "2023-03-07",
+          "posture": "NORMAL",
+          "oci": 0.9604785714285714
+        },
+        {
+          "date": "2023-03-08",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-09",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-10",
+          "posture": "NORMAL",
+          "oci": 0.9537785714285715
+        },
+        {
+          "date": "2023-03-11",
+          "posture": "NORMAL",
+          "oci": 0.9416571428571429
+        },
+        {
+          "date": "2023-03-12",
+          "posture": "NORMAL",
+          "oci": 0.9701702380952381
+        },
+        {
+          "date": "2023-03-13",
+          "posture": "NORMAL",
+          "oci": 0.9489285714285715
+        },
+        {
+          "date": "2023-03-14",
+          "posture": "NORMAL",
+          "oci": 0.958695238095238
+        },
+        {
+          "date": "2023-03-15",
+          "posture": "NORMAL",
+          "oci": 0.9703702380952381
+        },
+        {
+          "date": "2023-03-16",
+          "posture": "NORMAL",
+          "oci": 0.9715535714285715
+        },
+        {
+          "date": "2023-03-17",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-18",
+          "posture": "NORMAL",
+          "oci": 0.9765869047619048
+        },
+        {
+          "date": "2023-03-19",
+          "posture": "NORMAL",
+          "oci": 0.9774952380952381
+        },
+        {
+          "date": "2023-03-20",
+          "posture": "NORMAL",
+          "oci": 0.9713285714285714
+        },
+        {
+          "date": "2023-03-21",
+          "posture": "NORMAL",
+          "oci": 0.9980416666666667
+        },
+        {
+          "date": "2023-03-22",
+          "posture": "NORMAL",
+          "oci": 0.9938
+        },
+        {
+          "date": "2023-03-23",
+          "posture": "NORMAL",
+          "oci": 0.9267071428571428
+        },
+        {
+          "date": "2023-03-24",
+          "posture": "NORMAL",
+          "oci": 0.9584952380952381
+        },
+        {
+          "date": "2023-03-25",
+          "posture": "NORMAL",
+          "oci": 0.980525
+        },
+        {
+          "date": "2023-03-26",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-27",
+          "posture": "NORMAL",
+          "oci": 0.9950333333333333
+        },
+        {
+          "date": "2023-03-28",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-29",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-30",
+          "posture": "NORMAL",
+          "oci": 0.9907
+        },
+        {
+          "date": "2023-03-31",
+          "posture": "NORMAL",
+          "oci": 0.9946583333333333
+        },
+        {
+          "date": "2023-04-01",
+          "posture": "NORMAL",
+          "oci": 0.9844166666666667
+        },
+        {
+          "date": "2023-04-02",
+          "posture": "NORMAL",
+          "oci": 0.9992083333333334
+        },
+        {
+          "date": "2023-04-03",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-04-04",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-04-05",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-04-06",
+          "posture": "NORMAL",
+          "oci": 1.0
+        }
+      ]
+    },
+    {
+      "node_id": "ODS-001",
+      "event_type": "WAR_SHUTDOWN",
+      "start_date": "2022-02-24",
+      "confirmation_date": "2022-02-24",
+      "end_date": "2023-07-01",
+      "first_watch_date": null,
+      "first_warning_date": null,
+      "first_critical_date": null,
+      "lead_time_days": null,
+      "outcome": "FALSE_NEGATIVE",
+      "posture_timeline": [
+        {
+          "date": "2022-01-25",
+          "posture": "NORMAL",
+          "oci": 0.9944416666666667
+        },
+        {
+          "date": "2022-01-26",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-01-27",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-01-28",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-01-29",
+          "posture": "NORMAL",
+          "oci": 0.99405
+        },
+        {
+          "date": "2022-01-30",
+          "posture": "NORMAL",
+          "oci": 0.9963416666666667
+        },
+        {
+          "date": "2022-01-31",
+          "posture": "NORMAL",
+          "oci": 0.9695702380952381
+        },
+        {
+          "date": "2022-02-01",
+          "posture": "NORMAL",
+          "oci": 0.983370238095238
+        },
+        {
+          "date": "2022-02-02",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-02-03",
+          "posture": "NORMAL",
+          "oci": 0.9998583333333333
+        },
+        {
+          "date": "2022-02-04",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-02-05",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-02-06",
+          "posture": "NORMAL",
+          "oci": 0.9980833333333333
+        },
+        {
+          "date": "2022-02-07",
+          "posture": "NORMAL",
+          "oci": 0.9417071428571429
+        },
+        {
+          "date": "2022-02-08",
+          "posture": "NORMAL",
+          "oci": 0.9623952380952381
+        },
+        {
+          "date": "2022-02-09",
+          "posture": "NORMAL",
+          "oci": 0.9115607142857143
+        },
+        {
+          "date": "2022-02-10",
+          "posture": "NORMAL",
+          "oci": 0.9476821428571429
+        },
+        {
+          "date": "2022-02-11",
+          "posture": "NORMAL",
+          "oci": 0.9768452380952382
+        },
+        {
+          "date": "2022-02-12",
+          "posture": "NORMAL",
+          "oci": 0.9700619047619048
+        },
+        {
+          "date": "2022-02-13",
+          "posture": "NORMAL",
+          "oci": 0.9790119047619048
+        },
+        {
+          "date": "2022-02-14",
+          "posture": "NORMAL",
+          "oci": 0.9793452380952381
+        },
+        {
+          "date": "2022-02-15",
+          "posture": "NORMAL",
+          "oci": 0.9770369047619047
+        },
+        {
+          "date": "2022-02-16",
+          "posture": "NORMAL",
+          "oci": 0.9968333333333333
+        },
+        {
+          "date": "2022-02-17",
+          "posture": "NORMAL",
+          "oci": 0.9635452380952381
+        },
+        {
+          "date": "2022-02-18",
+          "posture": "NORMAL",
+          "oci": 0.9665452380952381
+        },
+        {
+          "date": "2022-02-19",
+          "posture": "NORMAL",
+          "oci": 0.9677202380952381
+        },
+        {
+          "date": "2022-02-20",
+          "posture": "NORMAL",
+          "oci": 0.9786869047619048
+        },
+        {
+          "date": "2022-02-21",
+          "posture": "NORMAL",
+          "oci": 0.9730035714285714
+        },
+        {
+          "date": "2022-02-22",
+          "posture": "NORMAL",
+          "oci": 0.9746452380952381
+        },
+        {
+          "date": "2022-02-23",
+          "posture": "NORMAL",
+          "oci": 0.9758119047619047
+        },
+        {
+          "date": "2022-02-24",
+          "posture": "NORMAL",
+          "oci": 0.9773202380952382
+        },
+        {
+          "date": "2022-02-25",
+          "posture": "NORMAL",
+          "oci": 0.9734285714285714
+        },
+        {
+          "date": "2022-02-26",
+          "posture": "NORMAL",
+          "oci": 0.9716619047619047
+        },
+        {
+          "date": "2022-02-27",
+          "posture": "NORMAL",
+          "oci": 0.9683452380952381
+        },
+        {
+          "date": "2022-02-28",
+          "posture": "NORMAL",
+          "oci": 0.9576035714285714
+        },
+        {
+          "date": "2022-03-01",
+          "posture": "NORMAL",
+          "oci": 0.9550785714285714
+        },
+        {
+          "date": "2022-03-02",
+          "posture": "NORMAL",
+          "oci": 0.9926
+        },
+        {
+          "date": "2022-03-03",
+          "posture": "NORMAL",
+          "oci": 0.9968333333333333
+        },
+        {
+          "date": "2022-03-04",
+          "posture": "NORMAL",
+          "oci": 0.9981583333333334
+        },
+        {
+          "date": "2022-03-05",
+          "posture": "NORMAL",
+          "oci": 0.9982166666666666
+        },
+        {
+          "date": "2022-03-06",
+          "posture": "NORMAL",
+          "oci": 1.0
+        }
+      ]
+    },
+    {
+      "node_id": "MAR-001",
+      "event_type": "PORT_DESTRUCTION",
+      "start_date": "2022-02-26",
+      "confirmation_date": "2022-03-01",
+      "end_date": "2022-05-01",
+      "first_watch_date": null,
+      "first_warning_date": null,
+      "first_critical_date": null,
+      "lead_time_days": null,
+      "outcome": "FALSE_NEGATIVE",
+      "posture_timeline": [
+        {
+          "date": "2022-01-30",
+          "posture": "NORMAL",
+          "oci": 0.98855
+        },
+        {
+          "date": "2022-01-31",
+          "posture": "NORMAL",
+          "oci": 0.9892833333333333
+        },
+        {
+          "date": "2022-02-01",
+          "posture": "NORMAL",
+          "oci": 0.9996583333333333
+        },
+        {
+          "date": "2022-02-02",
+          "posture": "NORMAL",
+          "oci": 0.989725
+        },
+        {
+          "date": "2022-02-03",
+          "posture": "NORMAL",
+          "oci": 0.993225
+        },
+        {
+          "date": "2022-02-04",
+          "posture": "NORMAL",
+          "oci": 0.995125
+        },
+        {
+          "date": "2022-02-05",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-02-06",
+          "posture": "NORMAL",
+          "oci": 0.9642369047619048
+        },
+        {
+          "date": "2022-02-07",
+          "posture": "NORMAL",
+          "oci": 0.9643452380952381
+        },
+        {
+          "date": "2022-02-08",
+          "posture": "NORMAL",
+          "oci": 0.9893416666666667
+        },
+        {
+          "date": "2022-02-09",
+          "posture": "NORMAL",
+          "oci": 0.9957
+        },
+        {
+          "date": "2022-02-10",
+          "posture": "NORMAL",
+          "oci": 0.9976916666666666
+        },
+        {
+          "date": "2022-02-11",
+          "posture": "NORMAL",
+          "oci": 0.9656369047619048
+        },
+        {
+          "date": "2022-02-12",
+          "posture": "NORMAL",
+          "oci": 0.9363821428571428
+        },
+        {
+          "date": "2022-02-13",
+          "posture": "NORMAL",
+          "oci": 0.9765285714285714
+        },
+        {
+          "date": "2022-02-14",
+          "posture": "NORMAL",
+          "oci": 0.9734285714285714
+        },
+        {
+          "date": "2022-02-15",
+          "posture": "NORMAL",
+          "oci": 0.9707202380952381
+        },
+        {
+          "date": "2022-02-16",
+          "posture": "NORMAL",
+          "oci": 0.9798952380952382
+        },
+        {
+          "date": "2022-02-17",
+          "posture": "NORMAL",
+          "oci": 0.9674369047619048
+        },
+        {
+          "date": "2022-02-18",
+          "posture": "NORMAL",
+          "oci": 0.953595238095238
+        },
+        {
+          "date": "2022-02-19",
+          "posture": "NORMAL",
+          "oci": 0.9686619047619047
+        },
+        {
+          "date": "2022-02-20",
+          "posture": "NORMAL",
+          "oci": 0.9700035714285714
+        },
+        {
+          "date": "2022-02-21",
+          "posture": "NORMAL",
+          "oci": 0.9762785714285714
+        },
+        {
+          "date": "2022-02-22",
+          "posture": "NORMAL",
+          "oci": 0.9750369047619047
+        },
+        {
+          "date": "2022-02-23",
+          "posture": "NORMAL",
+          "oci": 0.9491988095238095
+        },
+        {
+          "date": "2022-02-24",
+          "posture": "NORMAL",
+          "oci": 0.9812
+        },
+        {
+          "date": "2022-02-25",
+          "posture": "NORMAL",
+          "oci": 0.9919916666666667
+        },
+        {
+          "date": "2022-02-26",
+          "posture": "NORMAL",
+          "oci": 0.9725535714285715
+        },
+        {
+          "date": "2022-02-27",
+          "posture": "NORMAL",
+          "oci": 0.9426988095238096
+        },
+        {
+          "date": "2022-02-28",
+          "posture": "NORMAL",
+          "oci": 0.9687452380952382
+        },
+        {
+          "date": "2022-03-01",
+          "posture": "NORMAL",
+          "oci": 0.955070238095238
+        },
+        {
+          "date": "2022-03-02",
+          "posture": "NORMAL",
+          "oci": 0.9646119047619047
+        },
+        {
+          "date": "2022-03-03",
+          "posture": "NORMAL",
+          "oci": 0.9740583333333334
+        },
+        {
+          "date": "2022-03-04",
+          "posture": "NORMAL",
+          "oci": 0.9584369047619048
+        },
+        {
+          "date": "2022-03-05",
+          "posture": "NORMAL",
+          "oci": 0.9611535714285714
+        },
+        {
+          "date": "2022-03-06",
+          "posture": "NORMAL",
+          "oci": 0.9756452380952381
+        },
+        {
+          "date": "2022-03-07",
+          "posture": "NORMAL",
+          "oci": 0.981370238095238
+        },
+        {
+          "date": "2022-03-08",
+          "posture": "NORMAL",
+          "oci": 0.9753952380952381
+        },
+        {
+          "date": "2022-03-09",
+          "posture": "NORMAL",
+          "oci": 0.972795238095238
+        },
+        {
+          "date": "2022-03-10",
+          "posture": "NORMAL",
+          "oci": 0.9639952380952381
+        },
+        {
+          "date": "2022-03-11",
+          "posture": "NORMAL",
+          "oci": 0.9549202380952381
+        }
+      ]
+    },
+    {
+      "node_id": "BEY-001",
+      "event_type": "EXPLOSION_SHUTDOWN",
+      "start_date": "2020-08-04",
+      "confirmation_date": "2020-08-04",
+      "end_date": "2020-08-14",
+      "first_watch_date": null,
+      "first_warning_date": "2020-07-05",
+      "first_critical_date": null,
+      "lead_time_days": 30,
+      "outcome": "TRUE_POSITIVE",
+      "posture_timeline": [
+        {
+          "date": "2020-07-05",
+          "posture": "WARNING",
+          "oci": 1.0
+        },
+        {
+          "date": "2020-07-06",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2020-07-07",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2020-07-08",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2020-07-09",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2020-07-10",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2020-07-11",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2020-07-12",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2020-07-13",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2020-07-14",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2020-07-15",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2020-07-16",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2020-07-17",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2020-07-18",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2020-07-19",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2020-07-20",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2020-07-21",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2020-07-22",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2020-07-23",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2020-07-24",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2020-07-25",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2020-07-26",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2020-07-27",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2020-07-28",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2020-07-29",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2020-07-30",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2020-07-31",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2020-08-01",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2020-08-02",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2020-08-03",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2020-08-04",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2020-08-05",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2020-08-06",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2020-08-07",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2020-08-08",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2020-08-09",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2020-08-10",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2020-08-11",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2020-08-12",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2020-08-13",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2020-08-14",
+          "posture": "NORMAL",
+          "oci": 1.0
+        }
+      ]
+    },
+    {
+      "node_id": "ADN-001",
+      "event_type": "CONFLICT_DISRUPTION",
+      "start_date": "2018-06-01",
+      "confirmation_date": "2018-06-10",
+      "end_date": "2018-06-30",
+      "first_watch_date": null,
+      "first_warning_date": null,
+      "first_critical_date": null,
+      "lead_time_days": null,
+      "outcome": "FALSE_NEGATIVE",
+      "posture_timeline": [
+        {
+          "date": "2018-05-11",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2018-05-12",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2018-05-13",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2018-05-14",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2018-05-15",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2018-05-16",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2018-05-17",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2018-05-18",
+          "posture": "NORMAL",
+          "oci": 0.9895238095238095
+        },
+        {
+          "date": "2018-05-19",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2018-05-20",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2018-05-21",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2018-05-22",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2018-05-23",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2018-05-24",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2018-05-25",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2018-05-26",
+          "posture": "NORMAL",
+          "oci": 0.9874702380952382
+        },
+        {
+          "date": "2018-05-27",
+          "posture": "NORMAL",
+          "oci": 0.9841369047619047
+        },
+        {
+          "date": "2018-05-28",
+          "posture": "NORMAL",
+          "oci": 0.9881785714285715
+        },
+        {
+          "date": "2018-05-29",
+          "posture": "NORMAL",
+          "oci": 0.9921785714285714
+        },
+        {
+          "date": "2018-05-30",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2018-05-31",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2018-06-01",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2018-06-02",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2018-06-03",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2018-06-04",
+          "posture": "NORMAL",
+          "oci": 0.9870452380952381
+        },
+        {
+          "date": "2018-06-05",
+          "posture": "NORMAL",
+          "oci": 0.9892702380952381
+        },
+        {
+          "date": "2018-06-06",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2018-06-07",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2018-06-08",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2018-06-09",
+          "posture": "NORMAL",
+          "oci": 0.9958869047619048
+        },
+        {
+          "date": "2018-06-10",
+          "posture": "NORMAL",
+          "oci": 0.9637571428571429
+        },
+        {
+          "date": "2018-06-11",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2018-06-12",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2018-06-13",
+          "posture": "NORMAL",
+          "oci": 0.9846285714285714
+        },
+        {
+          "date": "2018-06-14",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2018-06-15",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2018-06-16",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2018-06-17",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2018-06-18",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2018-06-19",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2018-06-20",
+          "posture": "NORMAL",
+          "oci": 1.0
+        }
+      ]
+    },
+    {
+      "node_id": "SUD-001",
+      "event_type": "POLITICAL_UNREST",
+      "start_date": "2023-04-15",
+      "confirmation_date": "2023-04-20",
+      "end_date": "2023-05-01",
+      "first_watch_date": null,
+      "first_warning_date": null,
+      "first_critical_date": null,
+      "lead_time_days": null,
+      "outcome": "FALSE_NEGATIVE",
+      "posture_timeline": [
+        {
+          "date": "2023-03-21",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-22",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-23",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-24",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-25",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-26",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-27",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-28",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-29",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-30",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-31",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-04-01",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-04-02",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-04-03",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-04-04",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-04-05",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-04-06",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-04-07",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-04-08",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-04-09",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-04-10",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-04-11",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-04-12",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-04-13",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-04-14",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-04-15",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-04-16",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-04-17",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-04-18",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-04-19",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-04-20",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-04-21",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-04-22",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-04-23",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-04-24",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-04-25",
+          "posture": "NORMAL",
+          "oci": 0.9834571428571429
+        },
+        {
+          "date": "2023-04-26",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-04-27",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-04-28",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-04-29",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-04-30",
+          "posture": "NORMAL",
+          "oci": 0.9977321428571428
+        }
+      ]
+    },
+    {
+      "node_id": "STS-001",
+      "event_type": "EXPORT_CONGESTION",
+      "start_date": "2023-02-01",
+      "confirmation_date": "2023-02-15",
+      "end_date": "2023-04-01",
+      "first_watch_date": null,
+      "first_warning_date": "2023-01-26",
+      "first_critical_date": null,
+      "lead_time_days": 20,
+      "outcome": "TRUE_POSITIVE",
+      "posture_timeline": [
+        {
+          "date": "2023-01-16",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-01-17",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-01-18",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-01-19",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-01-20",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-01-21",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-01-22",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-01-23",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-01-24",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-01-25",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-01-26",
+          "posture": "WARNING",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-01-27",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-01-28",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-01-29",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-01-30",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-01-31",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-01",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-02",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-03",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-04",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-05",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-06",
+          "posture": "NORMAL",
+          "oci": 0.9734535714285715
+        },
+        {
+          "date": "2023-02-07",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-08",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-09",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-10",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-11",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-12",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-13",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-14",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-15",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-16",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-17",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-18",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-19",
+          "posture": "NORMAL",
+          "oci": 0.9862452380952381
+        },
+        {
+          "date": "2023-02-20",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-21",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-22",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-23",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-24",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-25",
+          "posture": "NORMAL",
+          "oci": 1.0
+        }
+      ]
+    },
+    {
+      "node_id": "PRG-001",
+      "event_type": "AGRICULTURAL_BACKLOG",
+      "start_date": "2023-03-01",
+      "confirmation_date": "2023-03-10",
+      "end_date": "2023-04-01",
+      "first_watch_date": null,
+      "first_warning_date": null,
+      "first_critical_date": null,
+      "lead_time_days": null,
+      "outcome": "FALSE_NEGATIVE",
+      "posture_timeline": [
+        {
+          "date": "2023-02-08",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-09",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-10",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-11",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-12",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-13",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-14",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-15",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-16",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-17",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-18",
+          "posture": "NORMAL",
+          "oci": 0.9924904761904763
+        },
+        {
+          "date": "2023-02-19",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-20",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-21",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-22",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-23",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-24",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-25",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-26",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-27",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-02-28",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-01",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-02",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-03",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-04",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-05",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-06",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-07",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-08",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-09",
+          "posture": "NORMAL",
+          "oci": 0.9962452380952381
+        },
+        {
+          "date": "2023-03-10",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-11",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-12",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-13",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-14",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-15",
+          "posture": "NORMAL",
+          "oci": 0.9906190476190476
+        },
+        {
+          "date": "2023-03-16",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-17",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-18",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-19",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-20",
+          "posture": "NORMAL",
+          "oci": 1.0
+        }
+      ]
+    },
+    {
+      "node_id": "RBA-001",
+      "event_type": "COAL_BOTTLENECKS",
+      "start_date": "2022-10-01",
+      "confirmation_date": "2022-10-15",
+      "end_date": "2023-01-01",
+      "first_watch_date": null,
+      "first_warning_date": null,
+      "first_critical_date": null,
+      "lead_time_days": null,
+      "outcome": "FALSE_NEGATIVE",
+      "posture_timeline": [
+        {
+          "date": "2022-09-15",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-09-16",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-09-17",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-09-18",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-09-19",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-09-20",
+          "posture": "NORMAL",
+          "oci": 0.9937750000000001
+        },
+        {
+          "date": "2022-09-21",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-09-22",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-09-23",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-09-24",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-09-25",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-09-26",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-09-27",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-09-28",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-09-29",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-09-30",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-10-01",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-10-02",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-10-03",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-10-04",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-10-05",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-10-06",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-10-07",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-10-08",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-10-09",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-10-10",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-10-11",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-10-12",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-10-13",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-10-14",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-10-15",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-10-16",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-10-17",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-10-18",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-10-19",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-10-20",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-10-21",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-10-22",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-10-23",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-10-24",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-10-25",
+          "posture": "NORMAL",
+          "oci": 1.0
+        }
+      ]
+    },
+    {
+      "node_id": "RTM-001",
+      "event_type": "NO_DISRUPTION",
+      "start_date": "2022-01-01",
+      "confirmation_date": "2022-03-31",
+      "end_date": "2022-03-31",
+      "first_watch_date": null,
+      "first_warning_date": null,
+      "first_critical_date": null,
+      "lead_time_days": null,
+      "outcome": "FALSE_NEGATIVE",
+      "posture_timeline": [
+        {
+          "date": "2022-03-01",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-03-02",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-03-03",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-03-04",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-03-05",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-03-06",
+          "posture": "NORMAL",
+          "oci": 0.9667535714285714
+        },
+        {
+          "date": "2022-03-07",
+          "posture": "NORMAL",
+          "oci": 0.9716035714285715
+        },
+        {
+          "date": "2022-03-08",
+          "posture": "NORMAL",
+          "oci": 0.9667619047619047
+        },
+        {
+          "date": "2022-03-09",
+          "posture": "NORMAL",
+          "oci": 0.9724285714285714
+        },
+        {
+          "date": "2022-03-10",
+          "posture": "NORMAL",
+          "oci": 0.9710952380952381
+        },
+        {
+          "date": "2022-03-11",
+          "posture": "NORMAL",
+          "oci": 0.9605535714285715
+        },
+        {
+          "date": "2022-03-12",
+          "posture": "NORMAL",
+          "oci": 0.9648119047619048
+        },
+        {
+          "date": "2022-03-13",
+          "posture": "NORMAL",
+          "oci": 0.9653952380952381
+        },
+        {
+          "date": "2022-03-14",
+          "posture": "NORMAL",
+          "oci": 0.9751619047619048
+        },
+        {
+          "date": "2022-03-15",
+          "posture": "NORMAL",
+          "oci": 0.9783702380952382
+        },
+        {
+          "date": "2022-03-16",
+          "posture": "NORMAL",
+          "oci": 0.9405904761904762
+        },
+        {
+          "date": "2022-03-17",
+          "posture": "NORMAL",
+          "oci": 0.9710952380952381
+        },
+        {
+          "date": "2022-03-18",
+          "posture": "NORMAL",
+          "oci": 0.9765535714285715
+        },
+        {
+          "date": "2022-03-19",
+          "posture": "NORMAL",
+          "oci": 0.9635119047619047
+        },
+        {
+          "date": "2022-03-20",
+          "posture": "NORMAL",
+          "oci": 0.9689452380952381
+        },
+        {
+          "date": "2022-03-21",
+          "posture": "NORMAL",
+          "oci": 0.9508154761904761
+        },
+        {
+          "date": "2022-03-22",
+          "posture": "NORMAL",
+          "oci": 0.9513988095238095
+        },
+        {
+          "date": "2022-03-23",
+          "posture": "NORMAL",
+          "oci": 0.9831785714285715
+        },
+        {
+          "date": "2022-03-24",
+          "posture": "NORMAL",
+          "oci": 0.9809285714285714
+        },
+        {
+          "date": "2022-03-25",
+          "posture": "NORMAL",
+          "oci": 0.9751369047619047
+        },
+        {
+          "date": "2022-03-26",
+          "posture": "NORMAL",
+          "oci": 0.9464404761904762
+        },
+        {
+          "date": "2022-03-27",
+          "posture": "NORMAL",
+          "oci": 0.9466738095238095
+        },
+        {
+          "date": "2022-03-28",
+          "posture": "NORMAL",
+          "oci": 0.9775452380952381
+        },
+        {
+          "date": "2022-03-29",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2022-03-30",
+          "posture": "NORMAL",
+          "oci": 0.9654785714285714
+        },
+        {
+          "date": "2022-03-31",
+          "posture": "NORMAL",
+          "oci": 0.8900690476190476
+        },
+        {
+          "date": "2022-04-01",
+          "posture": "NORMAL",
+          "oci": 0.9502785714285714
+        },
+        {
+          "date": "2022-04-02",
+          "posture": "NORMAL",
+          "oci": 0.9660952380952381
+        },
+        {
+          "date": "2022-04-03",
+          "posture": "NORMAL",
+          "oci": 0.9755202380952381
+        },
+        {
+          "date": "2022-04-04",
+          "posture": "NORMAL",
+          "oci": 0.9657166666666667
+        },
+        {
+          "date": "2022-04-05",
+          "posture": "NORMAL",
+          "oci": 0.9866666666666667
+        },
+        {
+          "date": "2022-04-06",
+          "posture": "NORMAL",
+          "oci": 0.97665
+        },
+        {
+          "date": "2022-04-07",
+          "posture": "NORMAL",
+          "oci": 0.9559916666666667
+        },
+        {
+          "date": "2022-04-08",
+          "posture": "NORMAL",
+          "oci": 0.997475
+        },
+        {
+          "date": "2022-04-09",
+          "posture": "NORMAL",
+          "oci": 0.991425
+        },
+        {
+          "date": "2022-04-10",
+          "posture": "NORMAL",
+          "oci": 1.0
+        }
+      ]
+    },
+    {
+      "node_id": "SIN-001",
+      "event_type": "NO_FAILURE",
+      "start_date": "2023-01-01",
+      "confirmation_date": "2023-03-31",
+      "end_date": "2023-03-31",
+      "first_watch_date": null,
+      "first_warning_date": "2023-03-16",
+      "first_critical_date": null,
+      "lead_time_days": 15,
+      "outcome": "TRUE_POSITIVE",
+      "posture_timeline": [
+        {
+          "date": "2023-03-01",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-02",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-03",
+          "posture": "NORMAL",
+          "oci": 0.9990833333333333
+        },
+        {
+          "date": "2023-03-04",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-05",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-06",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-07",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-08",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-09",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-10",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-11",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-12",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-13",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-14",
+          "posture": "NORMAL",
+          "oci": 0.9703452380952381
+        },
+        {
+          "date": "2023-03-15",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-16",
+          "posture": "WARNING",
+          "oci": 0.9959583333333334
+        },
+        {
+          "date": "2023-03-17",
+          "posture": "WARNING",
+          "oci": 0.9952916666666667
+        },
+        {
+          "date": "2023-03-18",
+          "posture": "WARNING",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-19",
+          "posture": "WARNING",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-20",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-21",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-22",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-23",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-24",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-25",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-26",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-27",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-28",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-29",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-30",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-03-31",
+          "posture": "NORMAL",
+          "oci": 0.9633035714285715
+        },
+        {
+          "date": "2023-04-01",
+          "posture": "NORMAL",
+          "oci": 0.9700119047619048
+        },
+        {
+          "date": "2023-04-02",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-04-03",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-04-04",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-04-05",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-04-06",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-04-07",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-04-08",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-04-09",
+          "posture": "NORMAL",
+          "oci": 1.0
+        },
+        {
+          "date": "2023-04-10",
+          "posture": "NORMAL",
+          "oci": 1.0
+        }
+      ]
+    }
+  ],
+  "metrics": {
+    "total_events": 25,
+    "true_positives": 7,
+    "false_positives": 0,
+    "false_negatives": 18,
+    "precision": 1.0,
+    "recall": 0.28,
+    "f1_score": 0.43750000000000006,
+    "false_positive_rate": 0.0,
+    "miss_rate": 0.72,
+    "lead_time_stats": {
+      "mean": 23.428571428571427,
+      "median": 28.0,
+      "min": 11,
+      "max": 30,
+      "count": 7
+    }
+  },
+  "generated_at": "2026-01-23T08:41:26.887781"
+}

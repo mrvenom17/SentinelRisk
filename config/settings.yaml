@@ -1,0 +1,209 @@
+# SentinelGrid Configuration
+# ============================================================================
+# All thresholds and parameters must be defined here
+# No hardcoding allowed in logic files
+# If you find a magic number elsewhere, move it here immediately
+# ============================================================================
+
+# Spatial Configuration
+# ----------------------------------------------------------------------------
+h3_resolution: 4  # H3 cell resolution (0-15, 4 = ~50km cells)
+                  # Higher = finer granularity, more cells to process
+
+# Temporal Windows (days)
+# ----------------------------------------------------------------------------
+# Rolling window sizes for temporal analysis
+# Short: Recent activity (detects immediate spikes)
+# Medium: Intermediate trends (detects sustained changes)
+# Long: Baseline comparison (detects regime shifts)
+time_windows:
+  short: 7   # 1 week - immediate anomaly detection
+  medium: 30  # 1 month - trend detection
+  long: 90    # 3 months - baseline comparison
+
+# Baseline Configuration
+# ----------------------------------------------------------------------------
+baseline:
+  lookback_years: 3          # Years of historical data for baseline
+  seasonal_adjustment: true  # Use seasonal baselines (monthly)
+  min_samples: 30            # Minimum samples required for valid baseline
+
+# Anomaly Detection Thresholds
+# ----------------------------------------------------------------------------
+# Z-score thresholds: standard deviations from baseline mean
+# weak: 1.5σ = ~87% of normal distribution (moderate anomaly)
+# strong: 2.5σ = ~99% of normal distribution (significant anomaly)
+anomaly_thresholds:
+  zscore:
+    weak: 1.5    # Moderate anomaly threshold (1.5 standard deviations)
+    strong: 2.5  # Strong anomaly threshold (2.5 standard deviations)
+  drift:
+    min_shift_ratio: 0.2  # 20% shift from baseline = regime shift indicator
+
+# Risk Logic
+# ----------------------------------------------------------------------------
+# Rules for flagging regions as "at risk"
+risk_logic:
+  min_signals: 2          # Minimum anomalous signals needed to flag risk
+  lookback_days: 14       # Days to look back for signal convergence
+  require_regime_shift: false  # If true, requires regime shift + anomalies
+
+# Signal Categories
+signal_categories:
+  weather:
+    - temp_anomaly
+    - rain_anomaly
+    - wind_anomaly
+  trade:
+    - shipping_volume
+    - port_activity
+    - trade_flow
+  social:
+    - activity_level  # Volume only - no sentiment analysis
+  finance:
+    - volatility_index
+    - liquidity_metric
+
+# Risk Type Mapping (rule-based)
+# LOCKED USE-CASE: Infrastructure Failure Early-Warning
+# Primary focus: Weather + Trade signals → Infrastructure disruption
+risk_type_mapping:
+  infra_risk:
+    - weather
+    - trade
+  # Other risk types disabled for focused use-case
+  # unrest_risk:
+  #   - social
+  #   - finance
+  # economic_risk:
+  #   - trade
+  #   - finance
+  # environmental_risk:
+  #   - weather
+
+# Confidence Scoring
+# ----------------------------------------------------------------------------
+# Confidence levels based on signal count and strength
+# Score = signal_count + strong_anomaly_bonus + regime_shift_bonus(2)
+confidence:
+  low_threshold: 2         # Score >= 2 = LOW confidence
+  medium_threshold: 3     # Score >= 3 = MEDIUM confidence
+  high_threshold: 4       # Score >= 4 = HIGH confidence
+  strong_anomaly_bonus: true  # +1 point per strong anomaly (>= 2.5σ)
+
+# Detection Timing (days) - DESCRIPTIVE ONLY
+# ----------------------------------------------------------------------------
+# Historical observation: Days from posture transition to documented event
+# This is NOT a predictive capability - only descriptive statistics from past events
+# Used for reporting historical patterns, not forecasting future events
+lead_time:
+  default: 7        # Typical observation window (LOW/MEDIUM confidence)
+  high_confidence: 14  # Extended observation window (HIGH confidence)
+  regime_shift: 21    # Maximum observation window (regime shift detected)
+
+# Data Sources - Level-3: Real data only
+data_sources:
+  weather:
+    enabled: true
+    update_frequency_hours: 6
+    adapter: nasa_power  # Real weather data from NASA POWER
+  trade:
+    enabled: false  # Disabled - use OCI instead
+    update_frequency_hours: 12
+  social:
+    enabled: false  # Disabled - requires API authentication
+    update_frequency_hours: 24
+  finance:
+    enabled: false  # Disabled - requires API authentication
+    update_frequency_hours: 1
+
+# OCI (Operational Conditions Index) Configuration - Level-4 Upgrade
+# Weights are configurable ranges that can be calibrated
+oci:
+  # Weight ranges (min, max) for calibration
+  weight_ranges:
+    weather_weight: [0.15, 0.35]          # Environmental stress → severity driver
+    disruption_weight: [0.15, 0.35]       # Disruption presence → severity driver
+    operational_load_weight: [0.10, 0.20] # Operational load → context modifier
+    flow_continuity_weight: [0.10, 0.20]  # Flow continuity → alarm suppressor
+    waiting_pressure_weight: [0.05, 0.15] # Waiting pressure → WATCH-level amplifier
+    persistence_weight: [0.05, 0.15]      # Persistence → confidence amplifier
+  
+  # Default weights (used if calibration not run)
+  default_weights:
+    weather_weight: 0.25
+    disruption_weight: 0.25
+    operational_load_weight: 0.15
+    flow_continuity_weight: 0.15
+    waiting_pressure_weight: 0.10
+    persistence_weight: 0.10
+  
+  # Calibration settings
+  calibration:
+    enabled: false  # Set to true to enable calibration
+    method: 'grid_search'  # 'grid_search' or 'random_search'
+    optimization_target: 'f1_score'  # 'f1_score', 'recall', 'precision'
+    validation_split: 0.2  # Fraction of data for validation
+  
+  normalization_method: zscore  # 'zscore' or 'minmax'
+
+# Operational Load Configuration
+operational_load:
+  flow_window_days: 7           # Rolling window for flow continuity
+  load_threshold_high: 1.5      # 150% of baseline = high load
+  flow_threshold_low: 0.7       # Flow degradation threshold
+  wait_threshold_elevated: 1.0  # Z-score threshold for elevated wait
+
+# OSINT Gating Configuration - Level-4 Upgrade
+osint_gate:
+  # Live mode (default): Strict multi-source confirmation
+  min_sources: 2                # Minimum independent sources required (live mode)
+  min_persistence_days: 2       # Days of sustained signals required (live mode)
+  require_cross_signal: true    # Require weather/AIS alignment (live mode)
+  confidence_threshold: 0.6      # Minimum confidence to emit signal
+  
+  # Backtest mode: More lenient rules for historical evaluation
+  min_sources_backtest: 1       # Backtest: ≥1 source OR validated incident
+  min_persistence_days_backtest: 1  # Backtest: ≥1 day persistence
+  require_cross_signal_backtest: false  # Backtest: cross-signal optional
+
+# Port-Day Aggregation Cache Configuration
+port_daily_cache:
+  enabled: true
+  cache_path: "data/cache/port_daily.parquet"
+  update_frequency_hours: 6     # How often to update cache
+
+# Decision Posture Configuration - Level-4 Upgrade
+# Rule-based decision layer (decoupled from anomaly detection)
+decision:
+  oci_normal: 0.7      # OCI >= 0.7 = NORMAL
+  oci_watch: 0.5       # 0.5 <= OCI < 0.7 = WATCH
+  oci_warning: 0.3     # 0.3 <= OCI < 0.5 = WARNING
+  # OCI < 0.3 = CRITICAL
+  anomaly_weak_threshold: 1.5    # Z-score for weak anomaly
+  anomaly_strong_threshold: 2.5  # Z-score for strong anomaly
+  min_signals_watch: 2
+  min_signals_warning: 3
+  min_signals_critical: 4
+  persistence_watch: 3    # days
+  persistence_warning: 7  # days
+  persistence_critical: 14 # days
+
+# Legacy posture config (for backward compatibility)
+posture:
+  oci_normal: 0.7      # OCI >= 0.7 = NORMAL
+  oci_watch: 0.5       # 0.5 <= OCI < 0.7 = WATCH
+  oci_warning: 0.3     # 0.3 <= OCI < 0.5 = WARNING
+  min_signals_watch: 2
+  min_signals_warning: 3
+  min_signals_critical: 4
+  persistence_watch: 3    # days
+  persistence_warning: 7  # days
+  persistence_critical: 14 # days
+
+# Output Configuration
+output:
+  format: ["json", "markdown"]
+  include_raw_data: false
+  max_regions_per_brief: 50
+

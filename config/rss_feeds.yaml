@@ -1,0 +1,12 @@
+# RSS Feed Registry
+# Port authority and maritime advisory feeds
+
+feeds:
+  rotterdam: https://www.portofrotterdam.com/rss.xml
+  singapore: https://www.mpa.gov.sg/rss-feeds
+  panama: https://pancanal.com/en/rss/
+  los_angeles: https://www.portoflosangeles.org/rss
+  long_beach: https://www.polb.com/rss/
+  houston: https://www.portofhouston.com/rss/
+  mumbai: https://www.mumbaiport.gov.in/rss/
+  rotterdam_news: https://www.portofrotterdam.com/en/news/rss

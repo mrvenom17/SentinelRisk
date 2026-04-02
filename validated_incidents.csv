@@ -1,0 +1,6 @@
+node_id,event_name,start_date,end_date,source_url,lat,lon,notes
+SHA-001,Typhoon In-Fa Shanghai Port Closure,2021-07-24,2021-07-27,https://www.greenworldwide.com/typhoon-in-fa-closes-shanghai-ports/,31.2304,121.4737,Full suspension of operations at Shanghai port terminals including Yangshan Deep-Water Port
+SHA-001,Typhoon Chanthu Shanghai Port Closure,2021-09-12,2021-09-14,https://en.wikipedia.org/wiki/Typhoon_Chanthu_(2021),31.2304,121.4737,Shanghai Port and Ningbo-Zhoushan Port shut down temporarily
+SHE-001,Tropical Storm Kompasu Shenzhen Port Closure,2021-10-12,2021-10-13,https://www.maritime-executive.com/article/yantian-hong-kong-and-other-ports-closed-as-tropical-storm-approaches,22.5431,114.0579,Yantian International Container Terminal suspended operations
+HKG-001,Tropical Storm Kompasu Hong Kong Port Closure,2021-10-12,2021-10-13,https://www.maritime-executive.com/article/yantian-hong-kong-and-other-ports-closed-as-tropical-storm-approaches,22.3193,114.1694,Hong Kong container terminal operations suspended
+SHA-001,Typhoon Hinnamnor Shanghai-Yangshan Closure,2023-09-01,2023-09-03,https://www.worldports.org/yangshan-suspends-terminal-operations-as-typhoon-approaches/,31.2304,121.4737,Yangshan port terminal suspended operations as Super Typhoon Hinnamnor approached

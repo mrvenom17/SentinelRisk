@@ -1,0 +1,56 @@
+# SentinelGrid .gitignore
+
+# Data directories (raw data should not be committed)
+data/raw/*
+data/cleaned/*
+data/aggregates/*
+!data/raw/.gitkeep
+!data/cleaned/.gitkeep
+!data/aggregates/.gitkeep
+
+# Output files
+output/*.json
+output/*.md
+output/*.csv
+!output/brief_schema.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv
+
+# Logs
+*.log
+sentinelgrid.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Backtest data
+backtest/event_catalog.json
+
+# Jupyter
+.ipynb_checkpoints/
+
+# API keys and credentials
+config/api_keys.yaml
+config/google_earth_engine_credentials.json
+data/ais_cache/
+.env
+.env.local
+.env.*.local
+

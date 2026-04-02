@@ -1,0 +1,350 @@
+# Watchlist Configuration - Level-3 Upgrade
+# Critical Infrastructure Nodes (300-600 nodes)
+# Only these nodes are monitored - no global grid
+
+nodes:
+  - node_id: SIN-001
+    name: Singapore Port
+    lat: 1.2897
+    lon: 103.8501
+    infra_type: harbour
+    source: manual
+    priority: high
+    metadata: {}
+  
+  - node_id: HKG-001
+    name: Hong Kong Port
+    lat: 22.3193
+    lon: 114.1694
+    infra_type: harbour
+    source: manual
+    priority: high
+    metadata: {}
+  
+  - node_id: BKK-001
+    name: Bangkok Port
+    lat: 13.7563
+    lon: 100.5018
+    infra_type: harbour
+    source: manual
+    priority: high
+    metadata: {}
+  
+  - node_id: JKT-001
+    name: Jakarta Port
+    lat: -6.2088
+    lon: 106.8456
+    infra_type: harbour
+    source: manual
+    priority: high
+    metadata: {}
+  
+  - node_id: MNL-001
+    name: Manila Port
+    lat: 14.5995
+    lon: 120.9842
+    infra_type: harbour
+    source: manual
+    priority: high
+    metadata: {}
+  
+  - node_id: KL-001
+    name: Port Klang
+    lat: 3.0
+    lon: 101.4
+    infra_type: harbour
+    source: manual
+    priority: high
+    metadata: {}
+  
+  - node_id: TPE-001
+    name: Taipei Port
+    lat: 25.0330
+    lon: 121.5654
+    infra_type: harbour
+    source: manual
+    priority: medium
+    metadata: {}
+  
+  - node_id: SHA-001
+    name: Shanghai Port
+    lat: 31.2304
+    lon: 121.4737
+    infra_type: harbour
+    source: manual
+    priority: high
+    metadata: {}
+  
+  - node_id: GZ-001
+    name: Guangzhou Port
+    lat: 23.1291
+    lon: 113.2644
+    infra_type: harbour
+    source: manual
+    priority: high
+    metadata: {}
+  
+  - node_id: SHE-001
+    name: Shenzhen Port
+    lat: 22.5431
+    lon: 114.0579
+    infra_type: harbour
+    source: manual
+    priority: high
+    metadata: {}
+  
+  # Operational Nodes - Level-4
+  - node_id: LAX-001
+    name: Port of Los Angeles
+    lat: 33.7361
+    lon: -118.2626
+    infra_type: harbour
+    source: manual
+    priority: high
+    region: "North America West Coast"
+    metadata:
+      stress_profile:
+        primary: FLOW_CONGESTION
+        secondary: ADMIN
+  
+  - node_id: LGB-001
+    name: Port of Long Beach
+    lat: 33.7542
+    lon: -118.2165
+    infra_type: harbour
+    source: manual
+    priority: high
+    region: "North America West Coast"
+    metadata:
+      stress_profile:
+        primary: FLOW_CONGESTION
+        secondary: ADMIN
+  
+  - node_id: PAN-001
+    name: Panama Canal
+    lat: 9.0800
+    lon: -79.6800
+    infra_type: chokepoint
+    source: manual
+    priority: high
+    region: "Central America"
+    metadata:
+      stress_profile:
+        primary: WEATHER
+        secondary: FLOW_CONGESTION
+  
+  - node_id: BOM-001
+    name: Port of Mumbai
+    lat: 18.9480
+    lon: 72.8355
+    infra_type: harbour
+    source: manual
+    priority: high
+    region: "South Asia"
+    metadata:
+      stress_profile:
+        primary: WEATHER
+        secondary: ADMIN
+  
+  - node_id: HOU-001
+    name: Port of Houston
+    lat: 29.7320
+    lon: -95.2620
+    infra_type: harbour
+    source: manual
+    priority: high
+    region: "North America Gulf Coast"
+    metadata:
+      stress_profile:
+        primary: WEATHER
+        secondary: FLOW_CONGESTION
+  
+  - node_id: STS-001
+    name: Port of Santos
+    lat: -23.9540
+    lon: -46.3330
+    infra_type: harbour
+    source: manual
+    priority: high
+    region: "South America"
+    metadata:
+      stress_profile:
+        primary: FLOW_CONGESTION
+        secondary: SEASONAL
+  
+  - node_id: ADN-001
+    name: Port of Aden
+    lat: 12.7855
+    lon: 45.0187
+    infra_type: harbour
+    source: manual
+    priority: high
+    region: "Middle East"
+    metadata:
+      stress_profile:
+        primary: POLITICAL
+        secondary: SECURITY
+  
+  - node_id: SUD-001
+    name: Port Sudan
+    lat: 19.6158
+    lon: 37.2164
+    infra_type: harbour
+    source: manual
+    priority: high
+    region: "East Africa"
+    metadata:
+      stress_profile:
+        primary: POLITICAL
+        secondary: ADMIN
+  
+  - node_id: SUE-001
+    name: Suez Canal
+    lat: 30.5852
+    lon: 32.2654
+    infra_type: chokepoint
+    source: manual
+    priority: high
+    region: "Middle East"
+    metadata:
+      stress_profile:
+        primary: CHOKEPOINT
+        secondary: SECURITY
+  
+  - node_id: RTM-001
+    name: Port of Rotterdam
+    lat: 51.9555
+    lon: 4.1330
+    infra_type: harbour
+    source: manual
+    priority: high
+    region: "Europe"
+    metadata:
+      stress_profile:
+        primary: CONTROL
+        secondary: NONE
+  
+  # Additional nodes for backtesting ground truth events
+  - node_id: NGB-001
+    name: Port of Ningbo
+    lat: 29.8683
+    lon: 121.5440
+    infra_type: harbour
+    source: manual
+    priority: high
+    region: "East Asia"
+    metadata: {}
+  
+  - node_id: YAN-001
+    name: Port of Yantian
+    lat: 22.5431
+    lon: 114.2579
+    infra_type: harbour
+    source: manual
+    priority: high
+    region: "East Asia"
+    metadata: {}
+  
+  - node_id: MSY-001
+    name: Port of New Orleans
+    lat: 29.9511
+    lon: -90.0715
+    infra_type: harbour
+    source: manual
+    priority: medium
+    region: "North America Gulf Coast"
+    metadata: {}
+  
+  - node_id: BNE-001
+    name: Port of Brisbane
+    lat: -27.4698
+    lon: 153.0251
+    infra_type: harbour
+    source: manual
+    priority: medium
+    region: "Oceania"
+    metadata: {}
+  
+  - node_id: FEL-001
+    name: Port of Felixstowe
+    lat: 51.9600
+    lon: 1.3500
+    infra_type: harbour
+    source: manual
+    priority: medium
+    region: "Europe"
+    metadata: {}
+  
+  - node_id: LIV-001
+    name: Port of Liverpool
+    lat: 53.4084
+    lon: -2.9916
+    infra_type: harbour
+    source: manual
+    priority: medium
+    region: "Europe"
+    metadata: {}
+  
+  - node_id: HAM-001
+    name: Port of Hamburg
+    lat: 53.5511
+    lon: 9.9937
+    infra_type: harbour
+    source: manual
+    priority: high
+    region: "Europe"
+    metadata: {}
+  
+  - node_id: ODS-001
+    name: Port of Odessa
+    lat: 46.4825
+    lon: 30.7233
+    infra_type: harbour
+    source: manual
+    priority: high
+    region: "Eastern Europe"
+    metadata: {}
+  
+  - node_id: MAR-001
+    name: Port of Mariupol
+    lat: 47.0971
+    lon: 37.5434
+    infra_type: harbour
+    source: manual
+    priority: high
+    region: "Eastern Europe"
+    metadata: {}
+  
+  - node_id: BEY-001
+    name: Port of Beirut
+    lat: 33.8938
+    lon: 35.5018
+    infra_type: harbour
+    source: manual
+    priority: high
+    region: "Middle East"
+    metadata: {}
+  
+  - node_id: PRG-001
+    name: Port of Paranagua
+    lat: -25.5200
+    lon: -48.5075
+    infra_type: harbour
+    source: manual
+    priority: medium
+    region: "South America"
+    metadata: {}
+  
+  - node_id: RBA-001
+    name: Port of Richards Bay
+    lat: -28.8000
+    lon: 32.1000
+    infra_type: harbour
+    source: manual
+    priority: medium
+    region: "Southern Africa"
+    metadata: {}
+
+# Note: This is a seed watchlist. In production, nodes should be populated
+# from OpenStreetMap queries for tags: harbour, industrial, logistics
+# Target: 300-600 nodes total
