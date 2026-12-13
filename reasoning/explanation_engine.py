@@ -82,7 +82,9 @@ class ExplanationEngine:
             basis = "arrivals" if row.get("load_basis") == "vessel_arrivals" else "vessels in port"
             bits.append(f"activity ({basis}) at {load:.2f}x seasonal median")
         if flow is not None:
-            bits.append(f"flow index {flow:.2f}")
+            what = ("7-day throughput vs seasonal median" if row.get("flow_basis") == "throughput_proxy"
+                    else "departures/arrivals")
+            bits.append(f"flow index {flow:.2f} ({what})")
         if wait is not None:
             bits.append(f"anchorage wait pressure {wait:+.1f}σ")
         return "Operational state: " + ", ".join(bits) + "."

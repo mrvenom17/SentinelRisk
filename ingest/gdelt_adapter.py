@@ -43,28 +43,45 @@ def parse_seendate(value) -> Optional[pd.Timestamp]:
     return None
 
 
+def article_domain(a) -> str:
+    """Publisher domain (one independent source per outlet)."""
+    for attr in ("domain", "source"):
+        v = getattr(a, attr, None)
+        if isinstance(v, str) and v.strip():
+            d = v.strip().lower()
+            return d[4:] if d.startswith("www.") else d
+    url = getattr(a, "url", None)
+    if isinstance(url, str) and "://" in url:
+        host = url.split("://", 1)[1].split("/", 1)[0].lower()
+        return host[4:] if host.startswith("www.") else host
+    return "unknown"
+
+
 def attribute_articles(articles: pd.DataFrame, matcher: EntityMatcher, source_prefix: str,
-                       alias_conf: float, country_conf: float) -> pd.DataFrame:
-    """Expand articles to (node_id, article) rows using entity matching."""
+                       alias_conf: float, country_conf: float, city_conf: Optional[float] = None) -> pd.DataFrame:
+    """Expand articles to (node_id, article) rows using entity matching; dedupe same title per outlet."""
     rows = []
     for a in articles.itertuples(index=False):
         title = getattr(a, "title", "")
         ts = getattr(a, "timestamp", None)
         if ts is None or pd.isna(ts):
             continue
-        domain = getattr(a, "domain", None) or getattr(a, "source", None) or "unknown"
+        domain = article_domain(a)
         for node_id, mtype in matcher.match(title):
             rows.append({
                 "node_id": node_id,
                 "timestamp": pd.Timestamp(ts),
                 "title": title,
                 "source": f"{source_prefix}:{domain}",
-                "confidence": alias_conf if mtype == "alias" else country_conf,
+                "confidence": {"alias": alias_conf, "city": city_conf if city_conf is not None else alias_conf}.get(mtype, country_conf),
                 "match_type": mtype,
                 "url": getattr(a, "url", None),
             })
     df = pd.DataFrame(rows, columns=["node_id", "timestamp", "title", "source", "confidence", "match_type", "url"])
     df["timestamp"] = pd.to_datetime(df["timestamp"])
+    # syndicated copies: the same headline from the same outlet on the same day counts once
+    df = df.assign(_d=df["timestamp"].dt.normalize(), _t=df["title"].str.lower().str.strip()) \
+           .drop_duplicates(["node_id", "source", "_d", "_t"]).drop(columns=["_d", "_t"]).reset_index(drop=True)
     return validate(df, "osint_raw")
 
 
@@ -97,10 +114,11 @@ class GDELTAdapter:
 
     def fetch_disruption_events(self, start_time: datetime, end_time: datetime, nodes: List[Dict],
                                 matcher: Optional[EntityMatcher] = None,
-                                alias_conf: float = 0.4, country_conf: float = 0.25) -> pd.DataFrame:
+                                alias_conf: float = 0.4, country_conf: float = 0.25,
+                                city_conf: Optional[float] = None) -> pd.DataFrame:
         matcher = matcher or EntityMatcher(nodes)
         arts = self._archive_articles(start_time, end_time) if self.use_archive else self._api_articles(start_time, end_time)
         if len(arts):
             arts = arts[(pd.to_datetime(arts["timestamp"]) >= pd.Timestamp(start_time)) &
                         (pd.to_datetime(arts["timestamp"]) <= pd.Timestamp(end_time) + pd.Timedelta(days=1))]
-        return attribute_articles(arts, matcher, "gdelt", alias_conf, country_conf)
+        return attribute_articles(arts, matcher, "gdelt", alias_conf, country_conf, city_conf)

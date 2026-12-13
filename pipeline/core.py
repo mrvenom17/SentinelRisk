@@ -58,7 +58,7 @@ class PipelineOptions:
     use_telemetry: bool = True
     use_osint: bool = True
     use_validated_incidents: bool = True
-    flow_suppression: bool = True
+    flow_suppression: bool = True   # OCI healthy-flow suppression AND posture "throughput_intact" rule
     oci_weights: Optional[Dict[str, float]] = field(default=None, hash=False, compare=False)
 
 
@@ -109,11 +109,11 @@ class SentinelPipeline:
         self.risk = RiskFlagger(config_path)
         self.regime = RegimeShiftDetector(config_path)
         self.fusion = SignalFusion(config_path)
-        self.decision = RuleBasedPostureDecision(config_path)
+        self.decision = RuleBasedPostureDecision(config_path, throughput_suppression=self.options.flow_suppression)
         self.confidence = ConfidenceEngine(config_path)
         self.explainer = ExplanationEngine(config_path)
         oc = self.cfg.get("osint", {})
-        self.matcher = EntityMatcher(self.watchlist.nodes, oc.get("allow_country_match", True),
+        self.matcher = EntityMatcher(self.watchlist.nodes, oc.get("allow_country_match", False),
                                      oc.get("maritime_terms", []))
         self.last_run: Dict[str, pd.DataFrame] = {}
 
@@ -156,16 +156,17 @@ class SentinelPipeline:
         src = self.cfg.get("data_sources", {}).get("osint", {})
         oc = self.cfg.get("osint", {})
         alias_c, country_c, rss_c = oc.get("alias_confidence", 0.4), oc.get("country_confidence", 0.25), oc.get("rss_confidence", 0.6)
+        city_c = oc.get("city_confidence", 0.3)
         node_ids = {n["node_id"] for n in nodes}
         if src.get("gdelt", True):
             g = GDELTAdapter(use_archive=(self.mode == "backtest"), archive_dir=str(resolve("data/gdelt_archive")))
-            frames.append(g.fetch_disruption_events(start, end, nodes, self.matcher, alias_c, country_c))
+            frames.append(g.fetch_disruption_events(start, end, nodes, self.matcher, alias_c, country_c, city_c))
         if src.get("rss", True):
             arts = (RSSArchiveReader(str(resolve("data/rss_archive"))).query(start, end) if self.mode == "backtest"
                     else RSSIngest().fetch(start, end))
             if len(arts):
                 arts = arts.assign(domain=arts["source"].astype(str).str.replace("^rss:", "", regex=True))
-                frames.append(attribute_articles(arts, self.matcher, "rss", rss_c, country_c))
+                frames.append(attribute_articles(arts, self.matcher, "rss", rss_c, country_c, city_c))
         if self.options.use_validated_incidents and src.get("validated_incidents", True):
             frames.append(PortClosureAdapter(src.get("validated_incidents_path", "validated_incidents.csv"),
                                              oc.get("validated_confidence", 0.9)).fetch(start, end, nodes))

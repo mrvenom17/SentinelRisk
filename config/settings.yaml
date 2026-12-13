@@ -92,10 +92,13 @@ data_sources:
     validated_incidents_path: validated_incidents.csv
 
 osint:
-  allow_country_match: true  # country-name match only for nodes that are unique in their country
-  maritime_terms: [port, ports, harbour, harbor, terminal, shipping, vessel, vessels, dock,
-                   docks, canal, container, cargo, berth, maritime, strait, ship, ships]
+  allow_country_match: false # optional rule 3 (unique-country + context token); off by default
+  # context tokens required for city (and country) matches
+  maritime_terms: [port, ports, harbour, harbor, terminal, terminals, container, containers, vessel, vessels,
+                   ship, ships, shipping, cargo, dockworker, dockworkers, strike, strikes, canal, blockade,
+                   closure, closed, typhoon, hurricane, monsoon, flood, floods, flooding, congestion]
   alias_confidence: 0.4
+  city_confidence: 0.3
   country_confidence: 0.25
   rss_confidence: 0.6
   validated_confidence: 0.9
@@ -123,7 +126,7 @@ oci:
     precip_extreme_mm: 50.0
     temp_reference_c: 25.0
     temp_extreme_delta_c: 10.0
-  flow_suppression: 0.1      # applied ONLY when real flow telemetry exists and flow_index >= flow_healthy
+  flow_suppression: 0.1      # applied ONLY when flow telemetry exists and flow_index >= operational_load.flow_healthy
   persistence_window_days: 7
   calibration:
     enabled: false           # true = load data/calibration/oci_weights.json if present
@@ -132,15 +135,21 @@ oci:
     n_iterations: 300
     seed: 42
     optimization_target: f1_score
-    validation_every_nth: 5  # every 5th ground-truth event (sorted) is held out
+    validation_every_nth: 4  # stratified: every 4th disruption AND every 4th control is held out
 
 operational_load:
   flow_window_days: 7
+  flow_min_valid_days: 4     # throughput proxy needs >= 4 reported days in the 7-day window
   load_threshold_high: 1.5   # load_index above this = high load (context only)
   load_score_cap: 0.3
-  flow_threshold_low: 0.7    # flow_index below this = degraded
-  flow_collapse: 0.3         # flow_index below this = collapsed
-  flow_healthy: 0.8          # flow_index at/above this = healthy
+  flow_threshold_low: 0.75   # OCI: flow_index below this adds flow-continuity stress; gate telemetry confirmation
+  flow_healthy: 0.85         # OCI suppression + posture "busy/stormy != failing" when flow_index >= this
+  # posture rules for the open-data throughput proxy (flow_basis = throughput_proxy)
+  proxy_flow_degraded: 0.65  # sustained throughput drop -> at least WATCH (even in calm weather)
+  proxy_flow_collapse: 0.40  # severe throughput drop  -> at least WARNING
+  # posture rules for an explicit departures/arrivals ratio (flow_basis = departures_ratio)
+  ratio_flow_degraded: 0.7   # -> WARNING
+  ratio_flow_collapse: 0.3   # -> CRITICAL
   wait_threshold_elevated: 1.0
   wait_threshold_watch: 1.5
   wait_score_cap: 0.2
@@ -157,6 +166,8 @@ osint_gate:
   min_persistence_days_backtest: 1
   require_cross_signal_backtest: false
   persistence_window_days: 3      # distinct article dates counted in [date-2, date]
+  source_window_hours: 48         # distinct sources (news outlets) counted over this trailing window
+  gdelt_min_domains: 3            # GDELT-only evidence needs >= 3 distinct outlets in the window
   full_source_count: 2            # source_score = min(source_count / 2, 1)
   confidence_threshold: 0.6
   confidence_weights: {source: 0.5, persistence: 0.25, cross_signal: 0.25}

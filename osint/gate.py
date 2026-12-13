@@ -4,12 +4,16 @@ OSINT gate: only confirmed disruption signals reach the OCI.
 For each (node_id, date) group of attributed OSINT rows:
 
   has_validated_incident = any source in VALIDATED_SOURCES
-  source_count           = number of distinct `source` strings (e.g. gdelt:<domain>, rss:<feed>)
+  source_count           = distinct `source` strings for the node within the trailing
+                           `source_window_hours` (48h: this day and the previous one). Every news
+                           outlet is its own source (gdelt:<domain>, rss:<feed>).
   persistence_days       = distinct dates with any row for the node in
                            [date - (persistence_window_days - 1), date]
 
   Pass conditions (mode-specific, from config `osint_gate`):
     1. has_validated_incident OR source_count >= min_sources
+       GDELT-only evidence (every source is gdelt:<domain>) needs >= gdelt_min_domains (3)
+       distinct outlets within the 48h window.
     2. has_validated_incident OR persistence_days >= min_persistence_days
     3. if cross-signal required (and not validated): weather OR telemetry confirmation
        that node-day (event_type overrides: WEATHER/CONGESTION -> not required, STRIKE -> required)
@@ -61,6 +65,8 @@ class OSINTGate:
         self.persistence_window = int(g.get("persistence_window_days", 3))
         self.full_source_count = float(g.get("full_source_count", 2))
         self.threshold = float(g.get("confidence_threshold", 0.6))
+        self.source_window_days = max(1, int(round(float(g.get("source_window_hours", 48)) / 24)))
+        self.gdelt_min_domains = int(g.get("gdelt_min_domains", 3))
         w = g.get("confidence_weights", {})
         self.w_source, self.w_persist, self.w_cross = (float(w.get("source", 0.5)),
                                                        float(w.get("persistence", 0.25)),
@@ -68,7 +74,7 @@ class OSINTGate:
         self.wind_confirm = float(g.get("weather_confirm_wind_ms", 20.0))
         self.precip_confirm = float(g.get("weather_confirm_precip_mm", 50.0))
         self.load_confirm = float(g.get("telemetry_confirm_load_index", 0.5))
-        self.flow_low = float(cfg.get("operational_load", {}).get("flow_threshold_low", 0.7))
+        self.flow_low = float(cfg.get("operational_load", {}).get("flow_threshold_low", 0.75))
 
     def compute_confidence(self, source_count: int, persistence_days: int, cross_confirmed: bool,
                            validated: bool = False) -> float:
@@ -111,10 +117,17 @@ class OSINTGate:
         dates_by_node = df.groupby("node_id")["date"].apply(lambda s: set(s)).to_dict()
         cross_required = self._cross_required(event_type)
         out = []
+        src_by_node_day = df.groupby(["node_id", "date"])["source"].apply(lambda s: set(s.astype(str))).to_dict()
         for (node_id, day), grp in df.groupby(["node_id", "date"]):
-            sources = sorted(grp["source"].astype(str).unique())
+            window_sources = set()
+            for k in range(self.source_window_days):
+                window_sources |= src_by_node_day.get((node_id, day - pd.Timedelta(days=k)), set())
+            sources = sorted(window_sources)
             validated = bool(grp["source"].astype(str).str.lower().isin(VALIDATED_SOURCES).any())
             source_count = len(sources)
+            gdelt_only = all(src.startswith("gdelt:") for src in sources)
+            if not validated and gdelt_only and source_count < self.gdelt_min_domains:
+                continue
             window = {day - pd.Timedelta(days=k) for k in range(self.persistence_window)}
             persistence_days = len(window & dates_by_node[node_id])
 

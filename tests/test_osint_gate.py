@@ -105,7 +105,7 @@ def test_validated_closure_passes_live_gate_with_persistence():
 
 def test_no_free_cross_signal_bonus_when_not_required():
     gate = OSINTGate(mode="backtest")
-    rows = [("SHA-001", d, "t", "gdelt:a.com", 0.4, "alias") for d in ("2022-12-31", "2023-01-01", "2023-01-02")]
+    rows = [("SHA-001", d, "t", "rss:gcaptain", 0.6, "alias") for d in ("2022-12-31", "2023-01-01", "2023-01-02")]
     assert gate.gate_osint_signals(osint(rows), ctx()).empty          # single source, no cross -> 0.25+0.25 = 0.5
     assert gate.compute_confidence(1, 3, cross_confirmed=False) == pytest.approx(0.5)
     passed = gate.gate_osint_signals(osint(rows), ctx(precipitation_mm=80.0))

@@ -70,12 +70,15 @@ def test_metrics_source_has_no_hardcoded_false_positives():
 
 def test_runner_replays_through_shared_pipeline(make_pipeline):
     w = FakeWeather(storms={"SHA-001": [("2023-03-20", 28.0, 140.0), ("2023-03-21", 28.0, 140.0)]})
-    p = make_pipeline(weather=w)
+    # a real disruption: storm AND port calls collapse (healthy throughput would suppress weather-only alerts)
+    t = FakeTelemetry(drops={"SHA-001": [(f"2023-03-{d}", 0) for d in range(20, 26)]})
+    p = make_pipeline(weather=w, telemetry=t)
     events = [{"node_id": "SHA-001", "event_type": "HURRICANE_SHUTDOWN", "confirmation_date": CONF},
               {"node_id": "RTM-001", "event_type": "NO_DISRUPTION", "confirmation_date": CONF}]
     out = BacktestRunner(pipeline=p, events=events).run_backtest(output_dir=None)
     by = {r["node_id"]: r for r in out["event_results"]}
-    assert by["SHA-001"]["outcome"] == "TRUE_POSITIVE" and by["SHA-001"]["lead_time_days"] == 11
+    # acute event: first escalation inside [T-3, T+3] is T-3 (the storm began on T-11)
+    assert by["SHA-001"]["outcome"] == "TRUE_POSITIVE" and by["SHA-001"]["detection_offset_days"] == -3
     assert by["RTM-001"]["outcome"] == "TRUE_NEGATIVE"
     assert out["metrics"]["false_positive_rate_defined"] and out["metrics"]["precision"] == 1.0
     assert [c[0] for c in w.calls] == [["SHA-001"], ["RTM-001"]]   # target node only

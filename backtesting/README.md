@@ -13,18 +13,21 @@ python backtesting/generate_case_study.py --node SUE-001   # markdown case study
 ```
 
 ## Ground truth (`ground_truth_events.json`)
-25 windows: 23 documented disruptions and 2 negative controls
-(`event_type` in `NO_DISRUPTION`, `NO_FAILURE`). Each window is
-`confirmation_date - 30 d` … `confirmation_date + 10 d` for that node only.
+46 windows: 23 documented disruptions (`onset_type` gradual 11 / acute 12) and 23 negative
+controls (`NO_DISRUPTION`, `NO_FAILURE`, `CONTROL_NORMAL`, `CONTROL_WEATHER_STRESS`; the 21
+`CONTROL_*` windows are author-selected, 2019–2024, unverified against operating logs).
+Each window is `confirmation_date - 30 d` … `confirmation_date + 10 d` for that node only.
 
 ## Scoring (`metrics.py`)
 | Window type | Outcome |
 |---|---|
-| disruption, escalated to WATCH+ on or before `confirmation_date` | TRUE_POSITIVE (lead = confirmation − earliest escalation) |
-| disruption, no escalation by `confirmation_date` | FALSE_NEGATIVE |
-| control, NORMAL for the entire window | TRUE_NEGATIVE |
+| gradual disruption, escalated to WATCH+ within [T−30 d, T] | TRUE_POSITIVE, else FALSE_NEGATIVE |
+| acute disruption, escalated to WATCH+ within [T−3 d, T+3 d] | TRUE_POSITIVE, else FALSE_NEGATIVE |
+| control, NORMAL for the entire 41-day window | TRUE_NEGATIVE |
 | control, any escalation in the window | FALSE_POSITIVE |
 
+`detection_offset_days` = first escalation inside the scoring window − T (negative = early).
+Metrics are stratified by onset type (recall, mean/median offset). Specificity = TN / (TN + FP).
 Precision, recall, F1, false-positive rate and miss rate are computed from these
 counts. The report also gives the **escalated-day rate** for event windows vs control
 windows: if the two are similar, window-level recall mostly reflects how often the
@@ -41,7 +44,7 @@ system escalates at all rather than event-specific skill.
 - Baselines: the 730 days strictly before each window start (no look-ahead).
 
 ## Limitations (read before citing numbers)
-- Two negative controls make the false-positive rate a very coarse estimate.
+- Control windows are author-selected; 23 controls still leave wide uncertainty on FPR.
 - Event-type-aware gating is off by default (`--event-type-aware-gate` turns it on);
   using the label's event type during replay would leak information.
 - Ground-truth confirmation dates are approximate public-reporting dates.

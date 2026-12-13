@@ -3,7 +3,8 @@ Port activity telemetry per node-day.
 
 Priority
   1. IMF PortWatch (open data): vessel_arrivals = daily port calls (ports) or
-     daily transits (chokepoints). source="portwatch", confidence="HIGH",
+     daily transits (chokepoints); cargo_volume = import+export tonnes (ports) or
+     transiting capacity (chokepoints). source="portwatch", confidence="HIGH",
      telemetry_status="PARTIAL" (PortWatch has no departures/in-port/anchor).
   2. Gap-fill, ONLY for the most recent `live_gapfill_days` days and ONLY when
      API keys are configured: MarineSIa (any of those days) then AISStream
@@ -88,9 +89,12 @@ class AISPortAdapter:
             pw_id = node.get("portwatch_id")
             series = self.portwatch.fetch(pw_id, days[0], days[-1]) if (pw_id and len(days)) else None
             if series is not None and len(series):
-                s = series.dropna(subset=["value"]).set_index("timestamp")["value"]
+                ser = series.dropna(subset=["value"]).set_index("timestamp")
+                s = ser["value"]
                 hit = df["timestamp"].isin(s.index)
                 df.loc[hit, "vessel_arrivals"] = df.loc[hit, "timestamp"].map(s).astype(float)
+                if "volume" in ser.columns:
+                    df.loc[hit, "cargo_volume"] = df.loc[hit, "timestamp"].map(ser["volume"]).astype(float)
                 df.loc[hit, "telemetry_source"] = "portwatch"
                 df.loc[hit, "telemetry_confidence"] = "HIGH"
                 df.loc[hit, "telemetry_status"] = "PARTIAL"

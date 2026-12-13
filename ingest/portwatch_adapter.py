@@ -2,13 +2,15 @@
 IMF PortWatch adapter (public ArcGIS REST, no authentication).
 
 Datasets (services9.arcgis.com/weJ1QsnbMYJlCHdG):
-  Daily_Ports_Data        portid=portNNN      field `portcalls` (daily port calls, all vessel types)
-  Daily_Chokepoints_Data  portid=chokepointN  field `n_total`   (daily transits, all vessel types)
+  Daily_Ports_Data        portid=portNNN      `portcalls` (daily port calls, all vessel types)
+                                              `import` + `export` -> volume (estimated metric tonnes)
+  Daily_Chokepoints_Data  portid=chokepointN  `n_total` (daily transits, all vessel types)
+                                              `capacity` -> volume (transiting capacity, tonnes)
 
 What PortWatch publishes: daily vessel *calls* (ports) and *transits* (chokepoints),
 derived from satellite AIS, available from 2019-01-01 with roughly a one-week lag.
 It does NOT publish departures, vessels-in-port or vessels-at-anchor; those stay
-NaN for PortWatch rows (never estimated).
+NaN for PortWatch rows (never estimated). `fetch` returns [timestamp, value, volume].
 
 Caching: one parquet per (portwatch_id, year) under cache_dir. Past years are
 cached permanently; the current year is refreshed after cache_ttl_hours.
@@ -34,11 +36,14 @@ FIRST_DATE = date(2019, 1, 1)
 PAGE = 1000  # service maxRecordCount
 
 
+CACHE_VERSION = "v2"  # v2 adds the volume column
+
+
 def layer_for(portwatch_id: str):
-    """(query URL, value field) for a PortWatch id."""
+    """(query URL, count field, volume fields) for a PortWatch id."""
     if portwatch_id.startswith("chokepoint"):
-        return CHOKEPOINTS_LAYER, "n_total"
-    return PORTS_LAYER, "portcalls"
+        return CHOKEPOINTS_LAYER, "n_total", ["capacity"]
+    return PORTS_LAYER, "portcalls", ["import", "export"]
 
 
 class PortWatchAdapter:
@@ -65,12 +70,12 @@ class PortWatchAdapter:
         return None
 
     def _fetch_year(self, portwatch_id: str, year: int) -> Optional[pd.DataFrame]:
-        url, field = layer_for(portwatch_id)
+        url, field, vol_fields = layer_for(portwatch_id)
         rows, offset = [], 0
         while True:
             data = self._query(url, {
                 "where": f"portid='{portwatch_id}' AND date >= DATE '{year}-01-01' AND date <= DATE '{year}-12-31'",
-                "outFields": f"date,{field}",
+                "outFields": ",".join(["date", field] + vol_fields),
                 "orderByFields": "date",
                 "resultOffset": offset,
                 "resultRecordCount": PAGE,
@@ -83,15 +88,17 @@ class PortWatchAdapter:
             if len(feats) < PAGE and not data.get("exceededTransferLimit"):
                 break
             offset += PAGE
-        df = pd.DataFrame(rows, columns=["date", field])
+        df = pd.DataFrame(rows, columns=["date", field] + vol_fields)
         df["timestamp"] = pd.to_datetime(df["date"], errors="coerce").dt.normalize()
-        df = df.rename(columns={field: "value"})[["timestamp", "value"]]
+        vols = df[vol_fields].apply(pd.to_numeric, errors="coerce")
+        df["volume"] = vols.sum(axis=1, min_count=len(vol_fields))   # NaN unless every part is reported
+        df = df.rename(columns={field: "value"})[["timestamp", "value", "volume"]]
         return df.dropna(subset=["timestamp"]).drop_duplicates("timestamp")
 
     def _year(self, portwatch_id: str, year: int) -> Optional[pd.DataFrame]:
         if year < FIRST_DATE.year:
-            return pd.DataFrame(columns=["timestamp", "value"])
-        cache = self.cache_dir / f"{portwatch_id}_{year}.parquet" if self.cache_dir else None
+            return pd.DataFrame(columns=["timestamp", "value", "volume"])
+        cache = self.cache_dir / f"{portwatch_id}_{year}_{CACHE_VERSION}.parquet" if self.cache_dir else None
         if cache and cache.exists():
             fresh = year < date.today().year or (time.time() - cache.stat().st_mtime) < self.ttl_seconds
             if fresh:
@@ -102,7 +109,7 @@ class PortWatchAdapter:
         return df
 
     def fetch(self, portwatch_id: str, start: datetime, end: datetime) -> Optional[pd.DataFrame]:
-        """Daily series [timestamp, value] for the date range, or None if the API failed."""
+        """Daily series [timestamp, value, volume] for the date range, or None if the API failed."""
         s, e = pd.Timestamp(start).normalize(), pd.Timestamp(end).normalize()
         parts = []
         for y in range(s.year, e.year + 1):
@@ -110,7 +117,8 @@ class PortWatchAdapter:
             if part is None:
                 return None
             parts.append(part)
-        df = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=["timestamp", "value"])
+        df = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=["timestamp", "value", "volume"])
         df["timestamp"] = pd.to_datetime(df["timestamp"])
-        df["value"] = pd.to_numeric(df["value"], errors="coerce")
+        for c in ("value", "volume"):
+            df[c] = pd.to_numeric(df.get(c), errors="coerce")
         return df[(df["timestamp"] >= s) & (df["timestamp"] <= e)].reset_index(drop=True)

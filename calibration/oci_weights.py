@@ -3,17 +3,20 @@ OCI weight calibration against ground_truth_events.json.
 
 1. Replay every event once through the shared pipeline (backtest mode) and keep
    the per-node-day OCI component scores and posture inputs.
-2. Split events deterministically: sorted by (confirmation_date, node_id), every
-   `validation_every_nth` event is held out for validation.
+2. Stratified deterministic split: disruptions and negative controls are split
+   separately (each sorted by (confirmation_date, node_id); every
+   `validation_every_nth` item of each group is held out), so both splits contain
+   events and controls in the same proportion.
 3. Search weight vectors inside `oci.weight_ranges` that sum to 1 (random search
    with a fixed seed + the default weights as the first candidate). For each
    candidate: OCI = OCICalculator.combine(components, weights), postures =
    RuleBasedPostureDecision, outcomes/metrics = the backtester's own scoring.
 4. Pick the candidate with the best training `optimization_target` (ties: fewer
-   FP, then fewer escalated days), report train AND validation metrics and save
-   to data/calibration/oci_weights.json.
-
-Calibrated weights are only used by the pipeline when oci.calibration.enabled is true.
+   FP, then fewer escalated days), report train AND validation metrics for the
+   calibrated and the default weights, and save to data/calibration/oci_weights.json.
+5. `recommend_enable` is True only if held-out F1 improves AND held-out control FPR
+   does not increase. Calibrated weights are used by the pipeline only when
+   oci.calibration.enabled is true (set it by hand after reading the record).
 
     python -m calibration.oci_weights
 """
@@ -70,10 +73,14 @@ class OCIWeightsCalibrator:
         return out
 
     def split(self, events: List[Dict]) -> Tuple[List[int], List[int]]:
-        order = sorted(range(len(events)), key=lambda i: (str(events[i]["confirmation_date"]), events[i]["node_id"]))
-        val = [i for j, i in enumerate(order) if j % self.every_nth == self.every_nth - 1]
-        train = [i for i in order if i not in set(val)]
-        return train, val
+        from backtesting.metrics import is_negative_control
+        train, val = [], []
+        for is_ctrl in (False, True):
+            group = sorted((i for i in range(len(events)) if is_negative_control(events[i]) == is_ctrl),
+                           key=lambda i: (str(events[i]["confirmation_date"]), events[i]["node_id"]))
+            for j, i in enumerate(group):
+                (val if j % self.every_nth == self.every_nth - 1 else train).append(i)
+        return sorted(train), sorted(val)
 
     # -- evaluation --------------------------------------------------------
     def replay_frames(self) -> List[pd.DataFrame]:
@@ -122,6 +129,9 @@ class OCIWeightsCalibrator:
             "default_weights_train_metrics": self.evaluate(self.default_weights, frames, train),
             "default_weights_validation_metrics": self.evaluate(self.default_weights, frames, val),
         }
+        cal_v, def_v = record["validation_metrics"], record["default_weights_validation_metrics"]
+        record["recommend_enable"] = bool(cal_v["f1_score"] > def_v["f1_score"]
+                                          and cal_v["false_positive_rate"] <= def_v["false_positive_rate"])
         self.save_calibrated_weights(record)
         return record
 
@@ -143,5 +153,7 @@ if __name__ == "__main__":
     for k in ("train_metrics", "validation_metrics", "default_weights_train_metrics", "default_weights_validation_metrics"):
         m = rec[k]
         print(f"{k:<38} F1={m['f1_score']:.3f} P={m['precision']:.3f} R={m['recall']:.3f} "
-              f"TP={m['true_positives']} FN={m['false_negatives']} TN={m['true_negatives']} FP={m['false_positives']}")
+              f"TP={m['true_positives']} FN={m['false_negatives']} TN={m['true_negatives']} FP={m['false_positives']} "
+              f"FPR={m['false_positive_rate']:.3f}")
     print("weights:", {k: round(v, 3) for k, v in rec["calibrated_weights"].items()})
+    print("recommend_enable:", rec["recommend_enable"])

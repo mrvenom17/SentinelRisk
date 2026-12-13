@@ -19,7 +19,7 @@ class SchemaError(ValueError):
 
 KEY = ["node_id", "timestamp"]
 
-TELEMETRY_METRICS = ["vessel_arrivals", "vessel_departures", "vessels_in_port", "vessels_at_anchor"]
+TELEMETRY_METRICS = ["vessel_arrivals", "vessel_departures", "vessels_in_port", "vessels_at_anchor", "cargo_volume"]
 WEATHER_METRICS = ["temp_celsius", "precipitation_mm", "wind_speed_ms"]
 
 # stage -> (required columns, unique key or None)
@@ -31,7 +31,7 @@ SCHEMAS: Dict[str, tuple] = {
     "baselines": (["node_id", "metric", "mean", "std", "median", "sample_count"], ["node_id", "metric"]),
     "anomalies": (KEY + ["adverse_signal_count"], KEY),
     "drift": (KEY, KEY),
-    "operational_load": (KEY + ["load_index", "load_basis", "flow_index", "has_flow_data", "wait_pressure"], KEY),
+    "operational_load": (KEY + ["load_index", "load_basis", "flow_index", "flow_basis", "has_flow_data", "wait_pressure"], KEY),
     "osint_raw": (KEY + ["title", "source", "confidence", "match_type"], None),
     "osint_gated": (KEY + ["h3_cell", "date", "disruption_confirmed", "confidence", "source_count",
                            "persistence_days", "has_weather_confirmation", "has_telemetry_confirmation",

@@ -5,13 +5,14 @@ Per node-day:
   weather_stress     = mean of available { min(max_wind/20,1), min(precip/50,1), min(|temp-25|/10,1) }
   disruption_score   = max gated OSINT confidence for the node within +/-1 day (0 if none)
   operational_load_score = min(cap, (load_index - 1.5)/2) if load_index > 1.5 else 0
-  flow_continuity_score  = (0.7 - flow_index)/0.7 if flow_index < 0.7 else 0   (needs flow data)
+  flow_continuity_score  = (0.75 - flow_index)/0.75 if flow_index < 0.75 else 0   (needs flow data;
+                           flow_index is a departures ratio or the PortWatch throughput proxy)
   waiting_pressure_score = min(cap, wait_pressure/3) if wait_pressure > 1.0 else 0
   persistence_score  = share of the trailing `persistence_window_days` days with >= 1 adverse signal
   (load/flow/wait scores x low_confidence_multiplier when telemetry_confidence == "LOW")
 
   weighted_stress = sum(w_i * score_i)     # all six weights, sum(w) == 1 (enforced)
-  flow_suppression = flow_suppression if (has_flow_data and flow_index >= flow_healthy) else 0
+  flow_suppression = 0.10 if (has_flow_data and flow_index >= flow_healthy (0.85)) else 0
   oci = 1 - clip(weighted_stress - flow_suppression, 0, 1)
 
 Missing inputs contribute 0 stress; `oci_coverage` = total weight of components
@@ -71,8 +72,8 @@ class OCICalculator:
         self.persistence_window = int(oc.get("persistence_window_days", 7))
         self.load_high = float(op.get("load_threshold_high", 1.5))
         self.load_cap = float(op.get("load_score_cap", 0.3))
-        self.flow_low = float(op.get("flow_threshold_low", 0.7))
-        self.flow_healthy = float(op.get("flow_healthy", 0.8))
+        self.flow_low = float(op.get("flow_threshold_low", 0.75))
+        self.flow_healthy = float(op.get("flow_healthy", 0.85))
         self.wait_elevated = float(op.get("wait_threshold_elevated", 1.0))
         self.wait_cap = float(op.get("wait_score_cap", 0.2))
         self.low_mult = float(op.get("low_confidence_multiplier", 0.5))

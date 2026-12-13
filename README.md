@@ -1,4 +1,4 @@
-# SentinelRisk v1.0
+# SentinelRisk v1.1-experiment
 
 An auditable, deterministic, open-data **port and chokepoint operational-risk engine**.
 For 32 watchlist nodes (major ports plus the Suez and Panama canals) it combines daily
@@ -24,11 +24,14 @@ data, and every number in a brief traces back to a column in the pipeline frame.
 | MarineSIa / AISStream (optional, API keys) | vessels in port / at anchor | gap-fill for the most recent 3 days only |
 
 What is **not** available from open data and therefore never estimated: vessel
-departures, so `flow_index` is unavailable. As a result the flow-collapse and
-flow-degradation posture rules and the OCI healthy-flow suppression only activate
-when a departures source is configured. When a feed is down or lagging, the node-day
-is marked `data_status = PARTIAL | MISSING`; a fully `MISSING` day is always `NORMAL`
-with rule `insufficient_data`, and no alert is fabricated.
+departures. Since v1.1, `flow_index` uses an open-data **throughput continuity proxy**
+whenever PortWatch reports a node: its 7-day mean port calls/transits relative to the
+node's own seasonal median (computed only from history before the window), blended
+equally with 7-day cargo volume (import + export tonnes, or canal transit capacity)
+relative to its median, clipped to [0.1, 2.0]. An explicit departures/arrivals ratio is
+used only when MarineSIa/AISStream gap-fill reports departures. When a feed is down or
+lagging, the node-day is marked `data_status = PARTIAL | MISSING`; a fully `MISSING` day is
+always `NORMAL` with rule `insufficient_data`, and no alert is fabricated.
 
 ---
 
@@ -48,13 +51,18 @@ the same `SentinelPipeline.run(start, end, node_ids)`. Every stage boundary is c
    per signal (wind/rain up; arrivals down; rain `log1p`-transformed). Weak ≥ 1.5σ, strong ≥ 2.5σ.
 5. **Drift / regime shift**: 7-day vs 90-day trailing means; regime shift = drift AND adverse anomaly.
 6. **Operational load**: `load_index` = activity ÷ seasonal median (key-aligned, NaN when missing).
-7. **OSINT**: titles attributed to nodes by alias / unique-country matching (never broadcast),
-   then the **OSINT gate** (multi-source + persistence + cross-signal, mode-specific rules,
-   confidence ≥ 0.6). Validated closure notices still need persistence or a cross-signal.
+7. **OSINT**: headlines attributed to nodes by explicit port/terminal/canal alias, or by city
+   name plus a maritime/disruption context token (never broadcast). Then the **OSINT gate**
+   counts distinct outlets within 48 h (`gdelt:<domain>`, `rss:<feed>`). GDELT-only evidence
+   needs ≥ 3 outlets, plus persistence or a cross-signal, and confidence ≥ 0.6. Ground-truth
+   event types are never passed to the gate.
 8. **OCI** = 1 − clip(Σ wᵢ·scoreᵢ − suppression), with six weights that sum to 1.
 9. **Risk flags** (≥ 2 adverse signals within 3 days), **posture** (`decision/posture.py`,
    real z-scores and run-length persistence), **confidence**, **explanation**,
-   **baseline comparison** and **decision hint**.
+   **baseline comparison** and **decision hint**. Posture rule **"busy/stormy ≠ failing"**:
+   with throughput intact (`flow_index ≥ 0.85`), no confirmed OSINT and no port-activity
+   anomaly, a weather-only WATCH/WARNING is suppressed to NORMAL. A sustained throughput drop
+   (`flow_index < 0.65` → WATCH, `< 0.40` → WARNING) escalates even in calm weather.
 
 All thresholds live in `config/settings.yaml`.
 
@@ -85,37 +93,49 @@ Without Docker: create a Postgres DB, set `DATABASE_URL`, run
 
 ---
 
-## Backtest and ablation results
+## Backtest and ablation results (v1.1, 46 balanced windows)
 
-Run on 2026-12-13 with `python run_backtest.py --ablation`: 25 replay windows (23 documented
-disruptions, 2 negative controls), default OCI weights, event-type-aware gating off.
-Full reports are in `backtesting/reports/`.
+`python run_backtest.py --ablation`: 23 documented disruptions (11 gradual, 12 acute) and
+23 negative-control windows (2 original + 21 added `CONTROL_NORMAL` / `CONTROL_WEATHER_STRESS`
+windows, 2019–2024). Defaults throughout; event-type-aware gating is off.
 
-| Configuration | TP | FN | TN | FP | Precision | Recall | F1 | FPR | Mean lead (d) | Escalated-day rate (events / controls) |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `weather_only` | 11 | 12 | 0 | 2 | 0.846 | 0.478 | 0.611 | 1.000 | 9.8 | 6.9% / 24.4% |
-| `osint_only` | 0 | 23 | 2 | 0 | 0.000 | 0.000 | 0.000 | 0.000 | — | 0.7% / 0.0% |
-| `oci_no_flow_suppression` | 15 | 8 | 0 | 2 | 0.882 | 0.652 | 0.750 | 1.000 | 13.1 | 15.4% / 24.4% |
-| `full_v1` | 15 | 8 | 0 | 2 | 0.882 | 0.652 | 0.750 | 1.000 | 13.1 | 15.4% / 24.4% |
+Scoring: gradual events are TP if escalated (WATCH+) within [T−30 d, T]. Acute events are
+TP if escalated within [T−3 d, T+3 d]. Controls are FP if they escalate on any day of their
+41-day window.
 
-**How to read this honestly**
-- **Both negative controls escalate (FPR = 1.0).** Control windows are non-NORMAL on 24.4% of
-  days, compared with 15.4% for disruption windows. At the window level the v1.0 rules show
-  **no event-specific skill yet**. Recall largely reflects how often nodes escalate at all,
-  and precision is only high because there are just 2 controls against 23 events.
-- `osint_only` confirms almost nothing. Strict alias attribution over a keyword-sampled GDELT
-  archive yields very few multi-source confirmations. The one clear OSINT success is the Ever
-  Given grounding (SUE-001), confirmed on 7 days.
-- `oci_no_flow_suppression` equals `full_v1` because open data has no departures, so the
-  suppression term never fires (see Data sources).
-- **Calibration** (`python -m calibration.oci_weights`, 300 candidates, every 5th event held out)
-  found no improvement over the default weights. Train F1 is 0.750 and validation F1 is 0.750
-  (TP 3 / FN 2 / FP 0), identical to the defaults. Calibration stays disabled
-  (`oci.calibration.enabled: false`).
-- `final_level_evaluation.py` (the 5 validated typhoon closures, with closure notices excluded
-  from the inputs) gives recall 5/5 with leads of 3–29 days. It has no negative controls, so
-  given the base rate above this is **not** evidence of predictive skill.
+| Configuration | TP | FN | TN | FP | Precision | Recall | Specificity | F1 | FPR | Gradual recall | Acute recall | Escalated-day share (events / controls) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `weather_only` | 8 | 15 | 13 | 10 | 0.444 | 0.348 | 0.565 | 0.390 | 0.435 | 2/11 | 6/12 | 6.9% / 8.2% |
+| `osint_only` | 2 | 21 | 22 | 1 | 0.667 | 0.087 | 0.957 | 0.154 | 0.043 | 0/11 | 2/12 | 1.3% / 0.1% |
+| `oci_no_flow_suppression` | 16 | 7 | 8 | 15 | 0.516 | 0.696 | 0.348 | 0.593 | 0.652 | 6/11 | 10/12 | 19.9% / 12.2% |
+| `full_v1` | 14 | 9 | 12 | 11 | 0.560 | 0.609 | 0.522 | 0.583 | 0.478 | 5/11 | 9/12 | 17.7% / 6.2% |
 
+`full_v1` by onset: gradual 5/11 (median offset −12 d); acute 9/12 (median offset 0 d, mean −0.6 d).
+
+**Findings**
+- **Throughput continuity separates events from controls at the day level.** In `full_v1`,
+  disruption windows are escalated on 17.7% of days versus 6.2% for controls (2.9×). In v1.0
+  both were roughly 15% / 24%, i.e. no separation. `weather_only` shows no separation
+  (6.9% / 8.2%).
+- **"Busy/stormy ≠ failing" works but costs recall.** Suppression removes 4 control false
+  positives (FPR 0.652 → 0.478) at the cost of 2 true positives.
+- **Window-level specificity is still only 0.52.** 11 of 23 controls escalate at least once in
+  41 days. The system is better at *how much* it escalates than *whether* it escalates.
+- **OSINT is high-specificity, low-recall.** It confirms only Ever Given (SUE-001) and Ningbo
+  2021 (NGB-001). Its one false positive is a syndicated Chinese feature story about Ningbo
+  (April 2023) reprinted by 7 outlets. Domain counting cannot tell syndication from
+  independent corroboration; collapsing near-identical headlines is the obvious next step.
+  It was not applied, to avoid tuning against control results.
+- **Calibration** (stratified split: 5 disruptions + 5 controls held out) gave identical
+  held-out results for calibrated and default weights: F1 0.667, FPR 0.600. Calibrated weights
+  therefore stay disabled (`recommend_enable: false`).
+- The 21 added controls were selected by the author to avoid known disruptions. They have
+  **not** been verified against port-authority operating logs (see each event's
+  `verification` field). Treat FP counts as upper bounds if a control window contains an
+  unrecorded disruption.
+
+v1.0 (25 windows, 2 controls, one scoring window) for reference: TP 15, FN 8, TN 0, FP 2,
+precision 0.882, recall 0.652, FPR 1.000, escalated-day share 15.4% / 24.4%.
 
 ---
 
@@ -137,9 +157,11 @@ Full reports are in `backtesting/reports/`.
 
 ## Limitations
 
-- Two negative-control windows make false-positive estimates coarse; adding more
-  control windows is the most valuable next step for evaluation.
-- PortWatch has no departures and starts in 2019; pre-2019 windows have no telemetry.
+- Control windows are author-selected and unverified; 23 controls still give wide
+  uncertainty on the false-positive rate.
+- PortWatch has no departures (flow uses a throughput proxy) and starts in 2019; pre-2019
+  windows have no telemetry.
 - The GDELT archive is keyword-sampled and multilingual; alias matching is
   conservative, so OSINT confirmations are rare. The RSS archive only covers 2025–2026.
+- Syndicated stories can satisfy the 3-domain GDELT rule.
 - `temp_celsius` contributes to OCI weather stress but is not an anomaly signal.

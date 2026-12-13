@@ -5,7 +5,8 @@
     "start_date": "2021-09-15",
     "confirmation_date": "2021-10-01",
     "end_date": "2022-02-01",
-    "description": "Historic container congestion at Port of Los Angeles due to import surge, COVID impacts, and logistics issues, with vessels anchoring offshore"
+    "description": "Historic container congestion at Port of Los Angeles due to import surge, COVID impacts, and logistics issues, with vessels anchoring offshore",
+    "onset_type": "gradual"
   },
   {
     "node_id": "LGB-001",
@@ -13,7 +14,8 @@
     "start_date": "2021-09-15",
     "confirmation_date": "2021-10-01",
     "end_date": "2022-02-01",
-    "description": "Coupled historic congestion with Port of LA, record container volumes amid global supply chain disruptions"
+    "description": "Coupled historic congestion with Port of LA, record container volumes amid global supply chain disruptions",
+    "onset_type": "gradual"
   },
   {
     "node_id": "SHA-001",
@@ -21,7 +23,8 @@
     "start_date": "2022-03-28",
     "confirmation_date": "2022-04-01",
     "end_date": "2022-05-01",
-    "description": "COVID lockdown causing severe vessel congestion and diversions, 52% drop in import dwell volumes"
+    "description": "COVID lockdown causing severe vessel congestion and diversions, 52% drop in import dwell volumes",
+    "onset_type": "acute"
   },
   {
     "node_id": "NGB-001",
@@ -29,7 +32,8 @@
     "start_date": "2021-08-11",
     "confirmation_date": "2021-08-13",
     "end_date": "2021-09-01",
-    "description": "Meishan terminal shutdown due to single COVID case, disrupting Europe/North America shipments"
+    "description": "Meishan terminal shutdown due to single COVID case, disrupting Europe/North America shipments",
+    "onset_type": "acute"
   },
   {
     "node_id": "YAN-001",
@@ -37,7 +41,8 @@
     "start_date": "2021-05-24",
     "confirmation_date": "2021-06-01",
     "end_date": "2021-07-01",
-    "description": "COVID cases leading to tightened measures and high yard density congestion"
+    "description": "COVID cases leading to tightened measures and high yard density congestion",
+    "onset_type": "gradual"
   },
   {
     "node_id": "SUE-001",
@@ -45,7 +50,8 @@
     "start_date": "2021-03-23",
     "confirmation_date": "2021-03-23",
     "end_date": "2021-03-29",
-    "description": "Ever Given grounding blocking canal, no pollution or crew injuries"
+    "description": "Ever Given grounding blocking canal, no pollution or crew injuries",
+    "onset_type": "acute"
   },
   {
     "node_id": "PAN-001",
@@ -53,7 +59,8 @@
     "start_date": "2023-06-01",
     "confirmation_date": "2023-07-15",
     "end_date": "2024-01-01",
-    "description": "Drought reducing transits to 24-32/day from 36, long vessel delays"
+    "description": "Drought reducing transits to 24-32/day from 36, long vessel delays",
+    "onset_type": "gradual"
   },
   {
     "node_id": "PAN-001",
@@ -61,7 +68,8 @@
     "start_date": "2023-08-01",
     "confirmation_date": "2023-08-15",
     "end_date": "2023-10-01",
-    "description": "Severe backlog from drought restrictions, average waits 13-17 days"
+    "description": "Severe backlog from drought restrictions, average waits 13-17 days",
+    "onset_type": "gradual"
   },
   {
     "node_id": "HOU-001",
@@ -69,7 +77,8 @@
     "start_date": "2017-08-25",
     "confirmation_date": "2017-08-26",
     "end_date": "2017-09-04",
-    "description": "Hurricane Harvey flooding closed port until early September"
+    "description": "Hurricane Harvey flooding closed port until early September",
+    "onset_type": "acute"
   },
   {
     "node_id": "MSY-001",
@@ -77,7 +86,8 @@
     "start_date": "2021-08-29",
     "confirmation_date": "2021-08-30",
     "end_date": "2021-09-02",
-    "description": "Hurricane Ida led to quick resumption of cargo ops after 4 days"
+    "description": "Hurricane Ida led to quick resumption of cargo ops after 4 days",
+    "onset_type": "acute"
   },
   {
     "node_id": "BOM-001",
@@ -85,7 +95,8 @@
     "start_date": "2021-07-22",
     "confirmation_date": "2021-07-24",
     "end_date": "2021-08-01",
-    "description": "Monsoon rains causing submerged streets and flooding disruptions"
+    "description": "Monsoon rains causing submerged streets and flooding disruptions",
+    "onset_type": "acute"
   },
   {
     "node_id": "BNE-001",
@@ -93,7 +104,8 @@
     "start_date": "2022-02-25",
     "confirmation_date": "2022-02-26",
     "end_date": "2022-03-04",
-    "description": "Heavy rains and flooding suspending all vessel movements"
+    "description": "Heavy rains and flooding suspending all vessel movements",
+    "onset_type": "acute"
   },
   {
     "node_id": "FEL-001",
@@ -101,7 +113,8 @@
     "start_date": "2022-08-21",
     "confirmation_date": "2022-08-21",
     "end_date": "2022-08-29",
-    "description": "Dockworker strike over pay, lasting 8 days"
+    "description": "Dockworker strike over pay, lasting 8 days",
+    "onset_type": "gradual"
   },
   {
     "node_id": "LIV-001",
@@ -109,7 +122,8 @@
     "start_date": "2022-09-19",
     "confirmation_date": "2022-09-19",
     "end_date": "2022-10-03",
-    "description": "Dockworker strike action disrupting operations"
+    "description": "Dockworker strike action disrupting operations",
+    "onset_type": "gradual"
   },
   {
     "node_id": "HAM-001",
@@ -117,7 +131,8 @@
     "start_date": "2023-03-27",
     "confirmation_date": "2023-03-27",
     "end_date": "2023-03-24",
-    "description": "Public employee strikes closing port for departures until March 24"
+    "description": "Public employee strikes closing port for departures until March 24",
+    "onset_type": "gradual"
   },
   {
     "node_id": "ODS-001",
@@ -125,7 +140,8 @@
     "start_date": "2022-02-24",
     "confirmation_date": "2022-02-24",
     "end_date": "2023-07-01",
-    "description": "Russia-Ukraine war leading to port shutdown and strikes"
+    "description": "Russia-Ukraine war leading to port shutdown and strikes",
+    "onset_type": "acute"
   },
   {
     "node_id": "MAR-001",
@@ -133,7 +149,8 @@
     "start_date": "2022-02-26",
     "confirmation_date": "2022-03-01",
     "end_date": "2022-05-01",
-    "description": "Russian siege and bombardment destroying port infrastructure"
+    "description": "Russian siege and bombardment destroying port infrastructure",
+    "onset_type": "acute"
   },
   {
     "node_id": "BEY-001",
@@ -141,7 +158,8 @@
     "start_date": "2020-08-04",
     "confirmation_date": "2020-08-04",
     "end_date": "2020-08-14",
-    "description": "Massive ammonium nitrate explosion destroying port sections"
+    "description": "Massive ammonium nitrate explosion destroying port sections",
+    "onset_type": "acute"
   },
   {
     "node_id": "ADN-001",
@@ -149,7 +167,8 @@
     "start_date": "2018-06-01",
     "confirmation_date": "2018-06-10",
     "end_date": "2018-06-30",
-    "description": "Battle between factions causing port disruptions (adjusted to June clashes)"
+    "description": "Battle between factions causing port disruptions (adjusted to June clashes)",
+    "onset_type": "acute"
   },
   {
     "node_id": "SUD-001",
@@ -157,7 +176,8 @@
     "start_date": "2023-04-15",
     "confirmation_date": "2023-04-20",
     "end_date": "2023-05-01",
-    "description": "Civil war strikes and RSF attacks on port facilities"
+    "description": "Civil war strikes and RSF attacks on port facilities",
+    "onset_type": "acute"
   },
   {
     "node_id": "STS-001",
@@ -165,7 +185,8 @@
     "start_date": "2023-02-01",
     "confirmation_date": "2023-02-15",
     "end_date": "2023-04-01",
-    "description": "Soy export congestion from bumper crop volumes"
+    "description": "Soy export congestion from bumper crop volumes",
+    "onset_type": "gradual"
   },
   {
     "node_id": "PRG-001",
@@ -173,7 +194,8 @@
     "start_date": "2023-03-01",
     "confirmation_date": "2023-03-10",
     "end_date": "2023-04-01",
-    "description": "High agricultural exports including soy causing backlogs"
+    "description": "High agricultural exports including soy causing backlogs",
+    "onset_type": "gradual"
   },
   {
     "node_id": "RBA-001",
@@ -181,7 +203,8 @@
     "start_date": "2022-10-01",
     "confirmation_date": "2022-10-15",
     "end_date": "2023-01-01",
-    "description": "Rail bottlenecks limiting coal exports through terminal"
+    "description": "Rail bottlenecks limiting coal exports through terminal",
+    "onset_type": "gradual"
   },
   {
     "node_id": "RTM-001",
@@ -189,7 +212,8 @@
     "start_date": "2022-01-01",
     "confirmation_date": "2022-03-31",
     "end_date": "2022-03-31",
-    "description": "Control case: throughput virtually unchanged despite global issues"
+    "description": "Control case: throughput virtually unchanged despite global issues",
+    "onset_type": "control"
   },
   {
     "node_id": "SIN-001",
@@ -197,6 +221,217 @@
     "start_date": "2023-01-01",
     "confirmation_date": "2023-03-31",
     "end_date": "2023-03-31",
-    "description": "Control case: high load handled without major failure"
+    "description": "Control case: high load handled without major failure",
+    "onset_type": "control"
+  },
+  {
+    "node_id": "RTM-001",
+    "event_type": "CONTROL_WEATHER_STRESS",
+    "onset_type": "control",
+    "start_date": "2023-10-09",
+    "confirmation_date": "2023-11-08",
+    "end_date": "2023-11-18",
+    "description": "Storm Ciaran (2-3 Nov 2023) gale period; port remained open (no recorded closure)",
+    "verification": "author-selected control window; no closure in validated_incidents.csv or the ground-truth disruptions; NOT independently verified against port-authority operating logs"
+  },
+  {
+    "node_id": "SIN-001",
+    "event_type": "CONTROL_NORMAL",
+    "onset_type": "control",
+    "start_date": "2023-09-15",
+    "confirmation_date": "2023-10-15",
+    "end_date": "2023-10-25",
+    "description": "Routine operations, before the mid-2024 congestion episode",
+    "verification": "author-selected control window; no closure in validated_incidents.csv or the ground-truth disruptions; NOT independently verified against port-authority operating logs"
+  },
+  {
+    "node_id": "SHA-001",
+    "event_type": "CONTROL_NORMAL",
+    "onset_type": "control",
+    "start_date": "2023-04-15",
+    "confirmation_date": "2023-05-15",
+    "end_date": "2023-05-25",
+    "description": "Post-COVID routine operations, outside typhoon season",
+    "verification": "author-selected control window; no closure in validated_incidents.csv or the ground-truth disruptions; NOT independently verified against port-authority operating logs"
+  },
+  {
+    "node_id": "LAX-001",
+    "event_type": "CONTROL_NORMAL",
+    "onset_type": "control",
+    "start_date": "2024-02-14",
+    "confirmation_date": "2024-03-15",
+    "end_date": "2024-03-25",
+    "description": "Routine operations after the 2021-22 congestion and 2023 ILWU slowdowns",
+    "verification": "author-selected control window; no closure in validated_incidents.csv or the ground-truth disruptions; NOT independently verified against port-authority operating logs"
+  },
+  {
+    "node_id": "LGB-001",
+    "event_type": "CONTROL_NORMAL",
+    "onset_type": "control",
+    "start_date": "2024-03-16",
+    "confirmation_date": "2024-04-15",
+    "end_date": "2024-04-25",
+    "description": "Routine operations after the 2021-22 congestion and 2023 ILWU slowdowns",
+    "verification": "author-selected control window; no closure in validated_incidents.csv or the ground-truth disruptions; NOT independently verified against port-authority operating logs"
+  },
+  {
+    "node_id": "HKG-001",
+    "event_type": "CONTROL_NORMAL",
+    "onset_type": "control",
+    "start_date": "2023-03-16",
+    "confirmation_date": "2023-04-15",
+    "end_date": "2023-04-25",
+    "description": "Routine operations, outside typhoon season",
+    "verification": "author-selected control window; no closure in validated_incidents.csv or the ground-truth disruptions; NOT independently verified against port-authority operating logs"
+  },
+  {
+    "node_id": "HAM-001",
+    "event_type": "CONTROL_WEATHER_STRESS",
+    "onset_type": "control",
+    "start_date": "2023-11-22",
+    "confirmation_date": "2023-12-22",
+    "end_date": "2024-01-01",
+    "description": "Storm Zoltan / North Sea storm surge (21-22 Dec 2023); no recorded port closure",
+    "verification": "author-selected control window; no closure in validated_incidents.csv or the ground-truth disruptions; NOT independently verified against port-authority operating logs"
+  },
+  {
+    "node_id": "PAN-001",
+    "event_type": "CONTROL_NORMAL",
+    "onset_type": "control",
+    "start_date": "2022-02-13",
+    "confirmation_date": "2022-03-15",
+    "end_date": "2022-03-25",
+    "description": "Normal canal operations before the 2023 drought draft restrictions",
+    "verification": "author-selected control window; no closure in validated_incidents.csv or the ground-truth disruptions; NOT independently verified against port-authority operating logs"
+  },
+  {
+    "node_id": "SUE-001",
+    "event_type": "CONTROL_NORMAL",
+    "onset_type": "control",
+    "start_date": "2022-09-15",
+    "confirmation_date": "2022-10-15",
+    "end_date": "2022-10-25",
+    "description": "Normal canal transits, after Ever Given and before the Dec-2023 Red Sea diversions",
+    "verification": "author-selected control window; no closure in validated_incidents.csv or the ground-truth disruptions; NOT independently verified against port-authority operating logs"
+  },
+  {
+    "node_id": "BOM-001",
+    "event_type": "CONTROL_NORMAL",
+    "onset_type": "control",
+    "start_date": "2023-01-16",
+    "confirmation_date": "2023-02-15",
+    "end_date": "2023-02-25",
+    "description": "Dry-season routine operations (outside monsoon)",
+    "verification": "author-selected control window; no closure in validated_incidents.csv or the ground-truth disruptions; NOT independently verified against port-authority operating logs"
+  },
+  {
+    "node_id": "HOU-001",
+    "event_type": "CONTROL_NORMAL",
+    "onset_type": "control",
+    "start_date": "2023-03-16",
+    "confirmation_date": "2023-04-15",
+    "end_date": "2023-04-25",
+    "description": "Routine operations before hurricane season",
+    "verification": "author-selected control window; no closure in validated_incidents.csv or the ground-truth disruptions; NOT independently verified against port-authority operating logs"
+  },
+  {
+    "node_id": "NGB-001",
+    "event_type": "CONTROL_NORMAL",
+    "onset_type": "control",
+    "start_date": "2023-03-16",
+    "confirmation_date": "2023-04-15",
+    "end_date": "2023-04-25",
+    "description": "Post-COVID routine operations, outside typhoon season",
+    "verification": "author-selected control window; no closure in validated_incidents.csv or the ground-truth disruptions; NOT independently verified against port-authority operating logs"
+  },
+  {
+    "node_id": "YAN-001",
+    "event_type": "CONTROL_NORMAL",
+    "onset_type": "control",
+    "start_date": "2023-10-16",
+    "confirmation_date": "2023-11-15",
+    "end_date": "2023-11-25",
+    "description": "Routine operations after the 2023 typhoon season",
+    "verification": "author-selected control window; no closure in validated_incidents.csv or the ground-truth disruptions; NOT independently verified against port-authority operating logs"
+  },
+  {
+    "node_id": "FEL-001",
+    "event_type": "CONTROL_NORMAL",
+    "onset_type": "control",
+    "start_date": "2023-04-15",
+    "confirmation_date": "2023-05-15",
+    "end_date": "2023-05-25",
+    "description": "Routine operations after the 2022 strikes",
+    "verification": "author-selected control window; no closure in validated_incidents.csv or the ground-truth disruptions; NOT independently verified against port-authority operating logs"
+  },
+  {
+    "node_id": "LIV-001",
+    "event_type": "CONTROL_NORMAL",
+    "onset_type": "control",
+    "start_date": "2023-05-16",
+    "confirmation_date": "2023-06-15",
+    "end_date": "2023-06-25",
+    "description": "Routine operations after the 2022 strikes",
+    "verification": "author-selected control window; no closure in validated_incidents.csv or the ground-truth disruptions; NOT independently verified against port-authority operating logs"
+  },
+  {
+    "node_id": "STS-001",
+    "event_type": "CONTROL_NORMAL",
+    "onset_type": "control",
+    "start_date": "2023-08-16",
+    "confirmation_date": "2023-09-15",
+    "end_date": "2023-09-25",
+    "description": "Peak-throughput grain/sugar export season without recorded disruption",
+    "verification": "author-selected control window; no closure in validated_incidents.csv or the ground-truth disruptions; NOT independently verified against port-authority operating logs"
+  },
+  {
+    "node_id": "BEY-001",
+    "event_type": "CONTROL_NORMAL",
+    "onset_type": "control",
+    "start_date": "2019-05-16",
+    "confirmation_date": "2019-06-15",
+    "end_date": "2019-06-25",
+    "description": "Routine operations before the Oct-2019 unrest and the Aug-2020 explosion",
+    "verification": "author-selected control window; no closure in validated_incidents.csv or the ground-truth disruptions; NOT independently verified against port-authority operating logs"
+  },
+  {
+    "node_id": "BNE-001",
+    "event_type": "CONTROL_NORMAL",
+    "onset_type": "control",
+    "start_date": "2023-08-16",
+    "confirmation_date": "2023-09-15",
+    "end_date": "2023-09-25",
+    "description": "Dry-season routine operations",
+    "verification": "author-selected control window; no closure in validated_incidents.csv or the ground-truth disruptions; NOT independently verified against port-authority operating logs"
+  },
+  {
+    "node_id": "MSY-001",
+    "event_type": "CONTROL_NORMAL",
+    "onset_type": "control",
+    "start_date": "2023-03-16",
+    "confirmation_date": "2023-04-15",
+    "end_date": "2023-04-25",
+    "description": "Routine operations (spring river levels, before hurricane season)",
+    "verification": "author-selected control window; no closure in validated_incidents.csv or the ground-truth disruptions; NOT independently verified against port-authority operating logs"
+  },
+  {
+    "node_id": "PRG-001",
+    "event_type": "CONTROL_NORMAL",
+    "onset_type": "control",
+    "start_date": "2023-07-16",
+    "confirmation_date": "2023-08-15",
+    "end_date": "2023-08-25",
+    "description": "Routine operations after the 2023 harvest backlog",
+    "verification": "author-selected control window; no closure in validated_incidents.csv or the ground-truth disruptions; NOT independently verified against port-authority operating logs"
+  },
+  {
+    "node_id": "RBA-001",
+    "event_type": "CONTROL_NORMAL",
+    "onset_type": "control",
+    "start_date": "2019-07-16",
+    "confirmation_date": "2019-08-15",
+    "end_date": "2019-08-25",
+    "description": "Routine coal export operations before the 2022 rail/Transnet disruptions",
+    "verification": "author-selected control window; no closure in validated_incidents.csv or the ground-truth disruptions; NOT independently verified against port-authority operating logs"
   }
 ]
