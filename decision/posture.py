@@ -1,234 +1,147 @@
 """
-Rule-Based Decision Layer - Level-4 Upgrade
+Rule-based decision posture (the ONLY posture implementation in v1.0).
 
-Purpose: Decouple anomaly detection from decisions.
-Isolation Forest (or other anomaly detectors) flag anomalies only.
-This layer maps {anomaly, OCI, persistence} to explicit postures.
+compute_posture(oci, anomaly_flags, anomaly_scores, persistence_days, load_index,
+                flow_index, wait_pressure, data_status, disruption_confirmed,
+                validated_incident) -> (posture, reasoning)
 
-Key Principle: Anomaly detection is a signal, not a decision.
-Decisions are rule-based and explicit.
+Rules, in order (config `decision` + `operational_load`):
+  0. data_status == "MISSING"            -> NORMAL, rule="insufficient_data" (never fabricate alerts)
+  1. flow_index < flow_collapse (0.3)    -> CRITICAL  (only when flow telemetry exists)
+  2. flow_index < flow_threshold_low     -> WARNING
+  3. base from OCI: >=0.7 NORMAL, >=0.5 WATCH, >=0.3 WARNING, else CRITICAL
+  4. busy-but-healthy: load_index > 1.5 and flow_index >= 0.8 and base in {NORMAL, WATCH} -> NORMAL
+  5. anomaly: strong count >= 4 CRITICAL; count >= 3 WARNING; count >= 2 WATCH
+     (counts/strength come from real adverse z-scores)
+  6. persistence: >=14 CRITICAL, >=7 WARNING, >=3 WATCH (consecutive adverse days)
+  7. wait: wait_pressure > 1.5 and load_index > 1.5 and flow intact/unknown -> WATCH
+  8. OSINT floor: confirmed disruption -> osint_confirmed_posture (WATCH);
+     confirmed validated closure -> validated_incident_posture (WARNING)
+  final = most severe of rules 3-8.
+NaN telemetry (load/flow/wait) means "unknown" and never triggers a rule.
 """
 
-import pandas as pd
-import numpy as np
-from typing import Dict, List, Optional
-import yaml
-import logging
+from __future__ import annotations
 
-logger = logging.getLogger(__name__)
+import json
+import math
+from typing import Dict, List, Optional, Tuple
+
+import pandas as pd
+
+from pipeline.config import load_config
+from pipeline.contracts import validate
+
+LEVELS = {"NORMAL": 0, "WATCH": 1, "WARNING": 2, "CRITICAL": 3}
+
+
+def _num(x) -> Optional[float]:
+    try:
+        f = float(x)
+    except (TypeError, ValueError):
+        return None
+    return None if math.isnan(f) else f
+
+
+def _list(x) -> list:
+    if isinstance(x, str):
+        x = json.loads(x)
+    return list(x) if isinstance(x, (list, tuple)) else []
 
 
 class RuleBasedPostureDecision:
-    """
-    Rule-based decision layer that maps signals to postures.
-    
-    Decouples anomaly detection (signal) from decision (posture).
-    All rules are explicit and auditable.
-    """
-    
-    def __init__(self, config_path: str = "config/settings.yaml"):
-        """Initialize with configuration."""
-        with open(config_path, 'r') as f:
-            self.config = yaml.safe_load(f)
-        
-        decision_config = self.config.get('decision', {})
-        
-        # OCI thresholds
-        self.oci_normal = decision_config.get('oci_normal', 0.7)
-        self.oci_watch = decision_config.get('oci_watch', 0.5)
-        self.oci_warning = decision_config.get('oci_warning', 0.3)
-        
-        # Anomaly thresholds
-        self.anomaly_weak_threshold = decision_config.get('anomaly_weak_threshold', 1.5)  # Z-score
-        self.anomaly_strong_threshold = decision_config.get('anomaly_strong_threshold', 2.5)  # Z-score
-        
-        # Persistence thresholds (days)
-        self.persistence_watch = decision_config.get('persistence_watch', 3)
-        self.persistence_warning = decision_config.get('persistence_warning', 7)
-        self.persistence_critical = decision_config.get('persistence_critical', 14)
-        
-        # Signal count thresholds
-        self.min_signals_watch = decision_config.get('min_signals_watch', 2)
-        self.min_signals_warning = decision_config.get('min_signals_warning', 3)
-        self.min_signals_critical = decision_config.get('min_signals_critical', 4)
-    
-    def compute_posture(self, oci: float, anomaly_flags: List[bool],
-                       anomaly_scores: List[float], persistence_days: int,
-                       load_index: float = 1.0, flow_index: float = 1.0,
-                       wait_pressure: float = 0.0) -> Tuple[str, Dict]:
-        """
-        Compute posture using explicit rules.
-        
-        Args:
-            oci: Operational Conditions Index [0, 1]
-            anomaly_flags: List of boolean anomaly flags
-            anomaly_scores: List of anomaly z-scores
-            persistence_days: Days of sustained conditions
-            load_index: Operational load index
-            flow_index: Flow continuity index
-            wait_pressure: Waiting pressure z-score
-        
-        Returns:
-            (posture, reasoning_dict)
-        """
-        # Count anomalies
-        anomaly_count = sum(anomaly_flags)
-        strong_anomaly_count = sum(
-            1 for score in anomaly_scores 
-            if abs(score) >= self.anomaly_strong_threshold
-        )
-        
-        # Rule 1: Flow collapse → CRITICAL
-        if flow_index < 0.3:
-            return ('CRITICAL', {
-                'rule': 'flow_collapse',
-                'reasoning': f'Flow continuity collapsed (flow_index: {flow_index:.2f})',
-                'oci': oci,
-                'anomaly_count': anomaly_count,
-                'persistence_days': persistence_days
-            })
-        
-        # Rule 1b: Flow degradation → WARNING (flow < 0.7 but >= 0.3)
-        if flow_index < 0.7 and flow_index >= 0.3:
-            return ('WARNING', {
-                'rule': 'flow_degradation',
-                'reasoning': f'Flow continuity degraded (flow_index: {flow_index:.2f})',
-                'oci': oci,
-                'load_index': load_index,
-                'flow_index': flow_index,
-                'anomaly_count': anomaly_count
-            })
-        
-        # Rule 2: OCI-based base posture
-        if oci >= self.oci_normal:
-            base_posture = 'NORMAL'
-        elif oci >= self.oci_watch:
-            base_posture = 'WATCH'
-        elif oci >= self.oci_warning:
-            base_posture = 'WARNING'
+    def __init__(self, config_path: Optional[str] = None):
+        cfg = load_config(config_path)
+        d = cfg.get("decision", {})
+        op = cfg.get("operational_load", {})
+        self.oci_normal = float(d.get("oci_normal", 0.7))
+        self.oci_watch = float(d.get("oci_watch", 0.5))
+        self.oci_warning = float(d.get("oci_warning", 0.3))
+        self.anomaly_strong_threshold = float(d.get("anomaly_strong_threshold", 2.5))
+        self.min_signals_watch = int(d.get("min_signals_watch", 2))
+        self.min_signals_warning = int(d.get("min_signals_warning", 3))
+        self.min_signals_critical = int(d.get("min_signals_critical", 4))
+        self.persistence_watch = int(d.get("persistence_watch", 3))
+        self.persistence_warning = int(d.get("persistence_warning", 7))
+        self.persistence_critical = int(d.get("persistence_critical", 14))
+        self.osint_posture = d.get("osint_confirmed_posture", "WATCH")
+        self.validated_posture = d.get("validated_incident_posture", "WARNING")
+        self.flow_collapse = float(op.get("flow_collapse", 0.3))
+        self.flow_low = float(op.get("flow_threshold_low", 0.7))
+        self.flow_healthy = float(op.get("flow_healthy", 0.8))
+        self.load_high = float(op.get("load_threshold_high", 1.5))
+        self.wait_watch = float(op.get("wait_threshold_watch", 1.5))
+
+    def compute_posture(self, oci: float, anomaly_flags: List[bool], anomaly_scores: List[float],
+                        persistence_days: int, load_index: Optional[float] = None,
+                        flow_index: Optional[float] = None, wait_pressure: Optional[float] = None,
+                        data_status: str = "OK", disruption_confirmed: bool = False,
+                        validated_incident: bool = False) -> Tuple[str, Dict]:
+        load, flow, wait, oci_v = _num(load_index), _num(flow_index), _num(wait_pressure), _num(oci)
+        anomaly_count = int(sum(bool(f) for f in anomaly_flags))
+        strong_count = sum(1 for s in anomaly_scores if _num(s) is not None and abs(float(s)) >= self.anomaly_strong_threshold)
+        base_info = {"oci": oci_v, "anomaly_count": anomaly_count, "strong_anomaly_count": strong_count,
+                     "persistence_days": int(persistence_days), "load_index": load, "flow_index": flow,
+                     "wait_pressure": wait, "data_status": data_status,
+                     "disruption_confirmed": bool(disruption_confirmed), "validated_incident": bool(validated_incident)}
+
+        if data_status == "MISSING" and not disruption_confirmed:
+            return "NORMAL", {"rule": "insufficient_data", "reasoning": "No weather or port telemetry for this node-day",
+                              **base_info}
+        if flow is not None and flow < self.flow_collapse:
+            return "CRITICAL", {"rule": "flow_collapse", "reasoning": f"Flow continuity collapsed (flow_index {flow:.2f})", **base_info}
+        if flow is not None and flow < self.flow_low:
+            return "WARNING", {"rule": "flow_degradation", "reasoning": f"Flow continuity degraded (flow_index {flow:.2f})", **base_info}
+
+        if oci_v is None or oci_v >= self.oci_normal:
+            base = "NORMAL"
+        elif oci_v >= self.oci_watch:
+            base = "WATCH"
+        elif oci_v >= self.oci_warning:
+            base = "WARNING"
         else:
-            base_posture = 'CRITICAL'
-        
-        # Rule 3: High load + healthy flow → NORMAL (busy but functioning)
-        if load_index > 1.5 and flow_index >= 0.8:
-            if base_posture in ['NORMAL', 'WATCH']:
-                return ('NORMAL', {
-                    'rule': 'busy_but_healthy',
-                    'reasoning': f'High load ({load_index:.2f}x) but healthy flow ({flow_index:.2f})',
-                    'oci': oci,
-                    'load_index': load_index,
-                    'flow_index': flow_index
-                })
-        
-        # Rule 4: Anomaly-based escalation
-        # Note: AISStream (LOW confidence) alone cannot escalate posture
-        # Requires multi-signal confirmation (already enforced by min_signals thresholds)
-        anomaly_posture = 'NORMAL'
-        if strong_anomaly_count >= self.min_signals_critical:
-            anomaly_posture = 'CRITICAL'
+            base = "CRITICAL"
+
+        if load is not None and flow is not None and load > self.load_high and flow >= self.flow_healthy \
+                and base in ("NORMAL", "WATCH") and not disruption_confirmed and anomaly_count < self.min_signals_watch:
+            return "NORMAL", {"rule": "busy_but_healthy",
+                              "reasoning": f"High load ({load:.2f}x) with healthy flow ({flow:.2f})", **base_info}
+
+        if strong_count >= self.min_signals_critical:
+            anomaly = "CRITICAL"
         elif anomaly_count >= self.min_signals_warning:
-            anomaly_posture = 'WARNING'
+            anomaly = "WARNING"
         elif anomaly_count >= self.min_signals_watch:
-            anomaly_posture = 'WATCH'
-        # Single LOW confidence signal (e.g., AISStream alone) → NORMAL
-        
-        # Rule 5: Persistence-based escalation
-        persistence_posture = 'NORMAL'
-        if persistence_days >= self.persistence_critical:
-            persistence_posture = 'CRITICAL'
-        elif persistence_days >= self.persistence_warning:
-            persistence_posture = 'WARNING'
-        elif persistence_days >= self.persistence_watch:
-            persistence_posture = 'WATCH'
-        
-        # Rule 6: Wait pressure can raise to WATCH only
-        wait_posture = 'NORMAL'
-        if wait_pressure > 1.5 and load_index > 1.5 and flow_index >= 0.7:
-            wait_posture = 'WATCH'
-        
-        # Rule 7: Take most severe posture
-        posture_levels = {'NORMAL': 0, 'WATCH': 1, 'WARNING': 2, 'CRITICAL': 3}
-        final_posture = max(
-            [base_posture, anomaly_posture, persistence_posture, wait_posture],
-            key=lambda p: posture_levels[p]
-        )
-        
-        # Build reasoning
-        reasoning = {
-            'rule': 'multi_factor',
-            'base_posture': base_posture,
-            'anomaly_posture': anomaly_posture,
-            'persistence_posture': persistence_posture,
-            'wait_posture': wait_posture,
-            'final_posture': final_posture,
-            'oci': oci,
-            'anomaly_count': anomaly_count,
-            'strong_anomaly_count': strong_anomaly_count,
-            'persistence_days': persistence_days,
-            'load_index': load_index,
-            'flow_index': flow_index,
-            'wait_pressure': wait_pressure
-        }
-        
-        return (final_posture, reasoning)
-    
-    def compute_postures_batch(self, records_df: pd.DataFrame) -> pd.DataFrame:
-        """
-        Compute postures for a batch of records.
-        
-        Args:
-            records_df: DataFrame with columns:
-                - port_id
-                - timestamp
-                - oci
-                - anomaly_flags (list or string)
-                - anomaly_scores (list or string)
-                - persistence_days
-                - load_index (optional)
-                - flow_index (optional)
-                - wait_pressure (optional)
-        
-        Returns:
-            DataFrame with 'posture' and 'posture_reasoning' columns added
-        """
-        result = records_df.copy()
-        postures = []
-        reasonings = []
-        
-        for _, row in result.iterrows():
-            # Parse inputs
-            oci = float(row.get('oci', 0.5))
-            
-            # Parse anomaly flags and scores
-            anomaly_flags = row.get('anomaly_flags', [])
-            if isinstance(anomaly_flags, str):
-                import json
-                anomaly_flags = json.loads(anomaly_flags)
-            if not isinstance(anomaly_flags, list):
-                anomaly_flags = []
-            
-            anomaly_scores = row.get('anomaly_scores', [])
-            if isinstance(anomaly_scores, str):
-                import json
-                anomaly_scores = json.loads(anomaly_scores)
-            if not isinstance(anomaly_scores, list):
-                anomaly_scores = []
-            
-            persistence_days = int(row.get('persistence_days', 0))
-            load_index = float(row.get('load_index', 1.0))
-            flow_index = float(row.get('flow_index', 1.0))
-            wait_pressure = float(row.get('wait_pressure', 0.0))
-            
-            # Compute posture
-            posture, reasoning = self.compute_posture(
-                oci, anomaly_flags, anomaly_scores, persistence_days,
-                load_index, flow_index, wait_pressure
-            )
-            
-            postures.append(posture)
-            reasonings.append(reasoning)
-        
-        result['posture'] = postures
-        result['posture_reasoning'] = reasonings
-        
-        return result
+            anomaly = "WATCH"
+        else:
+            anomaly = "NORMAL"
+
+        p = int(persistence_days)
+        persistence = ("CRITICAL" if p >= self.persistence_critical else "WARNING" if p >= self.persistence_warning
+                       else "WATCH" if p >= self.persistence_watch else "NORMAL")
+        wait_p = "WATCH" if (wait is not None and load is not None and wait > self.wait_watch and load > self.load_high
+                             and (flow is None or flow >= self.flow_low)) else "NORMAL"
+        osint = (self.validated_posture if validated_incident else self.osint_posture) if disruption_confirmed else "NORMAL"
+
+        parts = {"base_posture": base, "anomaly_posture": anomaly, "persistence_posture": persistence,
+                 "wait_posture": wait_p, "osint_posture": osint}
+        final = max(parts.values(), key=lambda x: LEVELS[x])
+        driver = [k for k, v in parts.items() if v == final and final != "NORMAL"]
+        return final, {"rule": "multi_factor", "drivers": driver, **parts, "final_posture": final, **base_info}
+
+    def compute_postures_batch(self, records: pd.DataFrame) -> pd.DataFrame:
+        """records: node_id, timestamp, oci, anomaly_flags, anomaly_scores, persistence_days,
+        load_index, flow_index, wait_pressure, data_status, disruption_confirmed, has_validated_incident."""
+        out = records.copy()
+        postures, reasons = [], []
+        for r in records.to_dict("records"):
+            p, why = self.compute_posture(
+                r.get("oci"), _list(r.get("anomaly_flags")), _list(r.get("anomaly_scores")),
+                int(r.get("persistence_days") or 0), r.get("load_index"), r.get("flow_index"),
+                r.get("wait_pressure"), r.get("data_status", "OK"),
+                bool(r.get("disruption_confirmed", False)), bool(r.get("has_validated_incident", False)))
+            postures.append(p)
+            reasons.append(why)
+        out["posture"] = postures
+        out["posture_reasoning"] = reasons
+        return out

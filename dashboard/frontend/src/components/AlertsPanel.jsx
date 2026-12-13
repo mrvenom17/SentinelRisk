@@ -1,5 +1,5 @@
 /**
- * AlertsPanel Component - Level-4 Operational Dashboard
+ * AlertsPanel - SentinelRisk v1.0
  * 
  * Alerts & Notifications panel.
  * Shows unacknowledged alerts with ability to acknowledge.
@@ -11,7 +11,7 @@
  * NO prediction alerts. NO autonomous actions.
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { getAlerts, acknowledgeAlert } from '../api';
 
 const SEVERITY_COLORS = {
@@ -25,13 +25,7 @@ export default function AlertsPanel({ userId, onNodeClick }) {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('unacknowledged'); // 'all', 'unacknowledged', 'acknowledged'
 
-  useEffect(() => {
-    loadAlerts();
-    const interval = setInterval(loadAlerts, 5 * 60 * 1000); // Refresh every 5 minutes
-    return () => clearInterval(interval);
-  }, [filter]);
-
-  const loadAlerts = async () => {
+  const loadAlerts = useCallback(async () => {
     setLoading(true);
     try {
       const data = await getAlerts(
@@ -39,19 +33,24 @@ export default function AlertsPanel({ userId, onNodeClick }) {
       );
       setAlerts(data);
     } catch (error) {
-      console.error('Failed to load alerts:', error);
+      setAlerts([]);
     } finally {
       setLoading(false);
     }
-  };
+  }, [filter]);
+
+  useEffect(() => {
+    loadAlerts();
+    const interval = setInterval(loadAlerts, 5 * 60 * 1000); // Refresh every 5 minutes
+    return () => clearInterval(interval);
+  }, [loadAlerts]);
 
   const handleAcknowledge = async (alertId, comment) => {
     try {
       await acknowledgeAlert(alertId, userId, comment);
       await loadAlerts(); // Reload
     } catch (error) {
-      console.error('Failed to acknowledge alert:', error);
-      alert('Failed to acknowledge alert');
+      window.alert(`Failed to acknowledge alert: ${error.message}`);
     }
   };
 
@@ -115,11 +114,11 @@ export default function AlertsPanel({ userId, onNodeClick }) {
                 <div className="alert-title">{alert.title}</div>
                 <div className="alert-node" onClick={() => onNodeClick(alert.node_id)}>
                   {alert.node_name || alert.node_id}
-                  {alert.posture && (
+                  {alert.payload?.current_posture && (
                     <span 
                       className="alert-posture-badge"
                       style={{ 
-                        backgroundColor: SEVERITY_COLORS[alert.posture] || '#666',
+                        backgroundColor: SEVERITY_COLORS[alert.payload.current_posture] || '#666',
                         marginLeft: '10px',
                         padding: '2px 8px',
                         borderRadius: '3px',
@@ -127,13 +126,13 @@ export default function AlertsPanel({ userId, onNodeClick }) {
                         fontSize: '11px'
                       }}
                     >
-                      {alert.posture}
+                      {alert.payload.current_posture}
                     </span>
                   )}
                 </div>
                 <div className="alert-message">{alert.message}</div>
-                {alert.oci !== undefined && (
-                  <div className="alert-oci">OCI: {alert.oci.toFixed(3)}</div>
+                {alert.payload?.oci != null && (
+                  <div className="alert-oci">OCI: {Number(alert.payload.oci).toFixed(3)}</div>
                 )}
               </div>
 

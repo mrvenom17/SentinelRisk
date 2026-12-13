@@ -1,7 +1,6 @@
-"""
-OSINT Module - Level-4 Upgrade
-"""
+"""OSINT gating and entity attribution."""
 
+from .entity_matcher import EntityMatcher
 from .gate import OSINTGate
 
-__all__ = ['OSINTGate']
+__all__ = ["EntityMatcher", "OSINTGate"]

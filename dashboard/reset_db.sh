@@ -1,40 +1,23 @@
 #!/bin/bash
-# Reset database - drops and recreates schema
-# Use with caution - this deletes all data!
+# Drop and recreate the SentinelRisk schema, then re-sync the watchlist.
+# Uses DATABASE_URL (or DB_HOST/DB_PORT/DB_NAME/DB_USER/DB_PASSWORD) like the app.
+set -euo pipefail
+cd "$(dirname "$0")/.."
 
-echo "⚠️  WARNING: This will delete all data in the sentinelgrid database!"
-read -p "Are you sure? (yes/no): " confirm
+echo "WARNING: this deletes ALL dashboard data (postures, alerts, escalations, audit log)."
+read -r -p "Type 'yes' to continue: " confirm
+[ "$confirm" = "yes" ] || { echo "Aborted."; exit 1; }
 
-if [ "$confirm" != "yes" ]; then
-    echo "Aborted."
-    exit 1
-fi
-
-# Detect PostgreSQL user
-DB_USER="${DB_USER:-$USER}"
-if ! psql -U "$DB_USER" -lqt 2>/dev/null | cut -d \| -f 1 | grep -qw sentinelgrid; then
-    if psql -U postgres -lqt 2>/dev/null | cut -d \| -f 1 | grep -qw sentinelgrid; then
-        DB_USER="postgres"
-    fi
-fi
-
-echo "Dropping existing tables..."
-psql -U "$DB_USER" -d sentinelgrid <<EOF
-DROP VIEW IF EXISTS node_status CASCADE;
-DROP VIEW IF EXISTS unacknowledged_alerts CASCADE;
-DROP VIEW IF EXISTS current_postures CASCADE;
-DROP TABLE IF EXISTS alerts CASCADE;
-DROP TABLE IF EXISTS node_escalations CASCADE;
-DROP TABLE IF EXISTS audit_log CASCADE;
-DROP TABLE IF EXISTS node_postures CASCADE;
-DROP TABLE IF EXISTS alert_rules CASCADE;
-DROP TABLE IF EXISTS nodes CASCADE;
-EOF
-
-echo "Creating fresh schema..."
-psql -U "$DB_USER" -d sentinelgrid < dashboard/db_schema.sql
-
-echo "Syncing watchlist..."
-python3 dashboard/sync_watchlist_to_db.py
-
-echo "✅ Database reset complete!"
+python3 - <<'PY'
+from config.load_env import load_environment
+load_environment()
+from dashboard.db import get_connection, apply_schema
+conn = get_connection()
+with conn.cursor() as cur:
+    cur.execute("DROP SCHEMA public CASCADE; CREATE SCHEMA public;")
+conn.commit()
+apply_schema(conn)
+from dashboard.sync_watchlist_to_db import sync_watchlist_to_db
+print(f"Synced {sync_watchlist_to_db(conn)} nodes")
+PY
+echo "Database reset complete."

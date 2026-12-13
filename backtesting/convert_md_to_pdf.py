@@ -59,8 +59,11 @@ def convert_with_weasyprint(md_path, pdf_path):
         return False
 
 def main():
-    md_path = Path("reports/case_study_HAM_LABOR_SLOWDOWN.md")
-    pdf_path = Path("reports/case_study_HAM_LABOR_SLOWDOWN.pdf")
+    if len(sys.argv) != 2:
+        print("usage: python backtesting/convert_md_to_pdf.py reports/case_study_<NODE>_<TYPE>.md")
+        sys.exit(2)
+    md_path = Path(sys.argv[1])
+    pdf_path = md_path.with_suffix(".pdf")
     
     if not md_path.exists():
         print(f"Error: {md_path} not found")

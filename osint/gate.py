@@ -1,298 +1,159 @@
 """
-OSINT Gating Function - Level-4 Upgrade
+OSINT gate: only confirmed disruption signals reach the OCI.
 
-Purpose: Only emit disruption signals when multi-source confirmation,
-persistence, or cross-signal concurrence is met.
+For each (node_id, date) group of attributed OSINT rows:
 
-Key Principle: Single-source OSINT signals are NOT sufficient.
-Requires:
-- Multi-source confirmation (≥2 independent sources)
-- Persistence (≥N days of sustained signals)
-- Cross-signal concurrence (OSINT + weather + AIS alignment)
+  has_validated_incident = any source in VALIDATED_SOURCES
+  source_count           = number of distinct `source` strings (e.g. gdelt:<domain>, rss:<feed>)
+  persistence_days       = distinct dates with any row for the node in
+                           [date - (persistence_window_days - 1), date]
 
-This prevents false alarms from single-source noise.
+  Pass conditions (mode-specific, from config `osint_gate`):
+    1. has_validated_incident OR source_count >= min_sources
+    2. has_validated_incident OR persistence_days >= min_persistence_days
+    3. if cross-signal required (and not validated): weather OR telemetry confirmation
+       that node-day (event_type overrides: WEATHER/CONGESTION -> not required, STRIKE -> required)
+    4. confidence >= confidence_threshold (validated notices still need persistence
+       or a cross-signal to reach it: single day + no cross = 0.583 < 0.6)
+
+  confidence = w_source * source_score + w_persistence * persistence_score + w_cross * cross_score
+      source_score      = 1.0 if validated else min(source_count / full_source_count, 1)
+      persistence_score = min(persistence_days / persistence_window_days, 1)
+      cross_score       = 1.0 if weather or telemetry actually confirmed else 0.0
+                          (no free bonus when cross-signal is not required)
+  emitted iff confidence >= confidence_threshold.
+
+Weather confirmation: wind_speed_ms > weather_confirm_wind_ms or precipitation_mm > weather_confirm_precip_mm.
+Telemetry confirmation: flow_index < flow_threshold_low (when flow data exists) or
+                        load_index < telemetry_confirm_load_index (port activity collapse).
+
+Output contract "osint_gated": one row per confirmed (node_id, day), carrying node_id AND h3_cell.
 """
 
-import pandas as pd
-import numpy as np
-from typing import Dict, List, Optional, Tuple
-from datetime import datetime, timedelta
-import yaml
+from __future__ import annotations
+
 import logging
+from datetime import datetime
+from typing import Dict, List, Optional
+
+import numpy as np
+import pandas as pd
+
+from pipeline.config import load_config
+from pipeline.contracts import empty, validate
 
 logger = logging.getLogger(__name__)
 
+VALIDATED_SOURCES = ["port_closure", "port_closure_notice", "validated_incident", "closure"]
+
 
 class OSINTGate:
-    """
-    OSINT gating function.
-    
-    Only emits disruption signals when confirmation criteria are met.
-    """
-    
-    def __init__(self, config_path: str = "config/settings.yaml", mode: str = "live"):
-        """
-        Initialize with configuration.
-        
-        Args:
-            config_path: Path to configuration file
-            mode: "live" or "backtest" - determines gating rules
-        """
-        with open(config_path, 'r') as f:
-            self.config = yaml.safe_load(f)
-        
+    def __init__(self, config_path: Optional[str] = None, mode: str = "live"):
+        cfg = load_config(config_path)
+        g = cfg.get("osint_gate", {})
         self.mode = mode.lower()
-        gate_config = self.config.get('osint_gate', {})
-        
-        # Mode-specific gating rules
-        if self.mode == "backtest":
-            # Backtest mode: More lenient (≥1 source OR validated incident)
-            self.min_sources = gate_config.get('min_sources_backtest', 1)  # Backtest: ≥1 source
-            self.min_persistence_days = gate_config.get('min_persistence_days_backtest', 1)  # Backtest: ≥1 day
-            self.require_cross_signal = gate_config.get('require_cross_signal_backtest', False)  # Backtest: cross-signal optional
-            self.allow_validated_incidents = True  # Backtest: validated incidents bypass source requirement
-        else:
-            # Live mode: Strict (≥2 sources, persistence, cross-signal)
-            self.min_sources = gate_config.get('min_sources', 2)  # Live: ≥2 sources
-            self.min_persistence_days = gate_config.get('min_persistence_days', 2)  # Live: ≥2 days
-            self.require_cross_signal = gate_config.get('require_cross_signal', True)  # Live: require cross-signal
-            self.allow_validated_incidents = False  # Live: validated incidents still need multi-source
-        
-        self.confidence_threshold = gate_config.get('confidence_threshold', 0.6)  # Minimum confidence
-    
-    def gate_osint_signals(self, osint_df: pd.DataFrame,
-                          weather_df: Optional[pd.DataFrame] = None,
-                          ais_df: Optional[pd.DataFrame] = None,
-                          port_id_col: str = 'port_id',
-                          timestamp_col: str = 'timestamp',
-                          event_type: Optional[str] = None) -> pd.DataFrame:
+        if self.mode not in ("live", "backtest"):
+            raise ValueError(f"mode must be 'live' or 'backtest', got {mode}")
+        sfx = "_backtest" if self.mode == "backtest" else ""
+        self.min_sources = int(g.get(f"min_sources{sfx}", 2 if not sfx else 1))
+        self.min_persistence_days = int(g.get(f"min_persistence_days{sfx}", 2 if not sfx else 1))
+        self.require_cross_signal = bool(g.get(f"require_cross_signal{sfx}", not sfx))
+        self.persistence_window = int(g.get("persistence_window_days", 3))
+        self.full_source_count = float(g.get("full_source_count", 2))
+        self.threshold = float(g.get("confidence_threshold", 0.6))
+        w = g.get("confidence_weights", {})
+        self.w_source, self.w_persist, self.w_cross = (float(w.get("source", 0.5)),
+                                                       float(w.get("persistence", 0.25)),
+                                                       float(w.get("cross_signal", 0.25)))
+        self.wind_confirm = float(g.get("weather_confirm_wind_ms", 20.0))
+        self.precip_confirm = float(g.get("weather_confirm_precip_mm", 50.0))
+        self.load_confirm = float(g.get("telemetry_confirm_load_index", 0.5))
+        self.flow_low = float(cfg.get("operational_load", {}).get("flow_threshold_low", 0.7))
+
+    def compute_confidence(self, source_count: int, persistence_days: int, cross_confirmed: bool,
+                           validated: bool = False) -> float:
+        source_score = 1.0 if validated else min(source_count / self.full_source_count, 1.0)
+        persistence_score = min(persistence_days / self.persistence_window, 1.0)
+        cross_score = 1.0 if cross_confirmed else 0.0
+        return float(min(self.w_source * source_score + self.w_persist * persistence_score
+                         + self.w_cross * cross_score, 1.0))
+
+    def _cross_required(self, event_type: Optional[str]) -> bool:
+        et = (event_type or "").upper()
+        if et in ("WEATHER", "CONGESTION"):
+            return False
+        if et == "STRIKE":
+            return True
+        return self.require_cross_signal
+
+    def gate_osint_signals(self, osint_df: pd.DataFrame, context_df: Optional[pd.DataFrame] = None,
+                           node_h3: Optional[Dict[str, str]] = None,
+                           event_type: Optional[str] = None) -> pd.DataFrame:
         """
-        Gate OSINT signals based on confirmation criteria.
-        
-        Args:
-            osint_df: DataFrame with OSINT disruption signals
-            weather_df: Optional weather data for cross-signal confirmation
-            ais_df: Optional AIS data for cross-signal confirmation
-            port_id_col: Port identifier column name
-            timestamp_col: Timestamp column name
-        
-        Returns:
-            DataFrame with gated signals (only confirmed disruptions)
+        osint_df:   contract "osint_raw"
+        context_df: node-day frame with node_id, timestamp and any of
+                    wind_speed_ms, precipitation_mm, flow_index, has_flow_data, load_index
+        node_h3:    node_id -> h3_cell
         """
+        validate(osint_df, "osint_raw")
         if osint_df.empty:
-            return pd.DataFrame()
-        
-        osint_df = osint_df.copy()
-        osint_df[timestamp_col] = pd.to_datetime(osint_df[timestamp_col])
-        
-        gated_signals = []
-        
-        # Group by port and date
-        osint_df['date'] = osint_df[timestamp_col].dt.date
-        grouped = osint_df.groupby([port_id_col, 'date'])
-        
-        for (port_id, date_val), group in grouped:
-            # Check for validated incidents (port closures) - these bypass source requirement in backtest mode
-            has_validated_incident = False
-            if self.allow_validated_incidents and 'source' in group.columns:
-                # Check if any source indicates a validated incident
-                validated_sources = ['port_closure', 'validated_incident', 'closure']
-                group_sources = group['source'].astype(str).str.lower()
-                has_validated_incident = any(vs in group_sources.values for vs in validated_sources)
-            
-            # Check multi-source confirmation
-            if 'source' in group.columns:
-                sources = group['source'].unique()
-            else:
-                sources = []
+            return empty("osint_gated")
+        node_h3 = node_h3 or {}
+        df = osint_df.copy()
+        df["date"] = pd.to_datetime(df["timestamp"]).dt.normalize()
+
+        ctx = {}
+        if context_df is not None and len(context_df):
+            c = context_df.copy()
+            c["date"] = pd.to_datetime(c["timestamp"]).dt.normalize()
+            ctx = {(r["node_id"], r["date"]): r for r in c.to_dict("records")}
+
+        dates_by_node = df.groupby("node_id")["date"].apply(lambda s: set(s)).to_dict()
+        cross_required = self._cross_required(event_type)
+        out = []
+        for (node_id, day), grp in df.groupby(["node_id", "date"]):
+            sources = sorted(grp["source"].astype(str).unique())
+            validated = bool(grp["source"].astype(str).str.lower().isin(VALIDATED_SOURCES).any())
             source_count = len(sources)
-            
-            # In backtest mode: allow if ≥1 source OR validated incident
-            # In live mode: require ≥2 sources (validated incidents still need multi-source)
-            if has_validated_incident and self.mode == "backtest":
-                logger.debug(f"Port {port_id} on {date_val}: Validated incident - bypassing source requirement (backtest mode)")
-                # Continue to persistence check
-            elif source_count < self.min_sources:
-                logger.debug(f"Port {port_id} on {date_val}: Insufficient sources ({source_count} < {self.min_sources})")
+            window = {day - pd.Timedelta(days=k) for k in range(self.persistence_window)}
+            persistence_days = len(window & dates_by_node[node_id])
+
+            if not validated and source_count < self.min_sources:
                 continue
-            
-            # Check persistence
-            port_history = osint_df[
-                (osint_df[port_id_col] == port_id) &
-                (osint_df['date'] >= date_val - timedelta(days=self.min_persistence_days)) &
-                (osint_df['date'] <= date_val)
-            ]
-            
-            persistence_days = len(port_history['date'].unique())
-            
-            if persistence_days < self.min_persistence_days:
-                logger.debug(f"Port {port_id} on {date_val}: Insufficient persistence ({persistence_days} < {self.min_persistence_days})")
+            if not validated and persistence_days < self.min_persistence_days:
                 continue
-            
-            # Step 3 (OPTIONAL): Event-type-aware gating
-            # WEATHER → OSINT optional, STRIKE → OSINT required, CONGESTION → AIS + persistence sufficient
-            if event_type:
-                event_type_upper = event_type.upper()
-                if event_type_upper == "WEATHER":
-                    # Weather events: OSINT optional, rely on weather data
-                    logger.debug(f"Port {port_id} on {date_val}: WEATHER event - OSINT optional")
-                    # Skip cross-signal requirement for weather events
-                    require_cross_signal_for_this = False
-                elif event_type_upper == "STRIKE":
-                    # Strike events: OSINT required (labor disputes need media confirmation)
-                    logger.debug(f"Port {port_id} on {date_val}: STRIKE event - OSINT required")
-                    require_cross_signal_for_this = True
-                    # Ensure we have OSINT source
-                    if source_count < 1:
-                        logger.debug(f"Port {port_id} on {date_val}: STRIKE event requires OSINT source")
-                        continue
-                elif event_type_upper == "CONGESTION":
-                    # Congestion events: AIS + persistence sufficient (operational data is primary)
-                    logger.debug(f"Port {port_id} on {date_val}: CONGESTION event - AIS + persistence sufficient")
-                    require_cross_signal_for_this = False
-                    # AIS confirmation will be checked below
-                else:
-                    # Default: use configured cross-signal requirement
-                    require_cross_signal_for_this = self.require_cross_signal
-            else:
-                # No event type specified: use configured requirement
-                require_cross_signal_for_this = self.require_cross_signal
-            
-            # Check cross-signal concurrence if required
-            if require_cross_signal_for_this:
-                has_weather_confirmation = False
-                has_ais_confirmation = False
-                
-                if weather_df is not None and not weather_df.empty:
-                    # Find the port identifier column in weather_df
-                    weather_port_col = None
-                    if port_id_col in weather_df.columns:
-                        weather_port_col = port_id_col
-                    elif 'node_id' in weather_df.columns:
-                        weather_port_col = 'node_id'
-                    elif 'h3_cell' in weather_df.columns:
-                        # For h3_cell, we need to map port_id to h3_cell (not directly comparable)
-                        # Skip weather confirmation if only h3_cell available
-                        weather_port_col = None
-                    
-                    weather_match = None
-                    if weather_port_col:
-                        weather_match = weather_df[
-                            (weather_df[weather_port_col] == port_id) &
-                            (pd.to_datetime(weather_df[timestamp_col]).dt.date == date_val)
-                        ]
-                    
-                    if weather_match is not None and not weather_match.empty:
-                        # Check for adverse weather conditions
-                        wind_max = 0.0
-                        if 'wind_speed_ms' in weather_match.columns:
-                            wind_values = weather_match['wind_speed_ms'].dropna()
-                            if len(wind_values) > 0:
-                                wind_max = float(wind_values.max())
-                        
-                        precip_total = 0.0
-                        if 'precipitation_mm' in weather_match.columns:
-                            precip_values = weather_match['precipitation_mm'].dropna()
-                            if len(precip_values) > 0:
-                                precip_total = float(precip_values.sum())
-                        
-                        if wind_max > 20.0 or precip_total > 50.0:
-                            has_weather_confirmation = True
-                
-                if ais_df is not None and not ais_df.empty:
-                    # Find the port identifier column in ais_df
-                    ais_port_col = None
-                    if port_id_col in ais_df.columns:
-                        ais_port_col = port_id_col
-                    elif 'node_id' in ais_df.columns:
-                        ais_port_col = 'node_id'
-                    elif 'h3_cell' in ais_df.columns:
-                        # For h3_cell, we need to map port_id to h3_cell (not directly comparable)
-                        # Skip AIS confirmation if only h3_cell available
-                        ais_port_col = None
-                    
-                    ais_match = None
-                    if ais_port_col:
-                        ais_match = ais_df[
-                            (ais_df[ais_port_col] == port_id) &
-                            (pd.to_datetime(ais_df[timestamp_col]).dt.date == date_val)
-                        ]
-                    
-                    if ais_match is not None and not ais_match.empty:
-                        # Check for flow degradation
-                        if 'vessel_arrivals' in ais_match.columns and 'vessel_departures' in ais_match.columns:
-                            arrivals_values = ais_match['vessel_arrivals'].dropna()
-                            departures_values = ais_match['vessel_departures'].dropna()
-                            
-                            arrivals = float(arrivals_values.sum()) if len(arrivals_values) > 0 else 0.0
-                            departures = float(departures_values.sum()) if len(departures_values) > 0 else 0.0
-                            
-                            if arrivals > 0 and departures / arrivals < 0.7:
-                                has_ais_confirmation = True
-                
-                if not (has_weather_confirmation or has_ais_confirmation):
-                    logger.debug(f"Port {port_id} on {date_val}: No cross-signal confirmation")
-                    continue
-            
-            # Compute confidence score
-            confidence = self._compute_confidence(
-                source_count, persistence_days,
-                has_weather_confirmation if self.require_cross_signal else True,
-                has_ais_confirmation if self.require_cross_signal else True
-            )
-            
-            if confidence < self.confidence_threshold:
-                logger.debug(f"Port {port_id} on {date_val}: Confidence too low ({confidence:.2f} < {self.confidence_threshold})")
+
+            r = ctx.get((node_id, day), {})
+            wind, precip = r.get("wind_speed_ms", np.nan), r.get("precipitation_mm", np.nan)
+            has_weather = bool((pd.notna(wind) and wind > self.wind_confirm) or
+                               (pd.notna(precip) and precip > self.precip_confirm))
+            flow, load = r.get("flow_index", np.nan), r.get("load_index", np.nan)
+            has_flow = bool(r.get("has_flow_data", False)) and pd.notna(flow)
+            has_telemetry = bool((has_flow and flow < self.flow_low) or (pd.notna(load) and load < self.load_confirm))
+            cross = has_weather or has_telemetry
+            if cross_required and not cross and not validated:
                 continue
-            
-            # Signal passes gate - create gated record
-            gated_record = {
-                port_id_col: port_id,
-                timestamp_col: group[timestamp_col].iloc[0],
-                'date': date_val,
-                'disruption_confirmed': True,
-                'confidence': confidence,
-                'source_count': source_count,
-                'persistence_days': persistence_days,
-                'has_weather_confirmation': has_weather_confirmation if self.require_cross_signal else None,
-                'has_ais_confirmation': has_ais_confirmation if self.require_cross_signal else None,
-                'gated_at': datetime.now()
-            }
-            
-            gated_signals.append(gated_record)
-            logger.info(f"Port {port_id} on {date_val}: OSINT signal gated (confidence: {confidence:.2f})")
-        
-        if not gated_signals:
-            return pd.DataFrame()
-        
-        return pd.DataFrame(gated_signals)
-    
-    def _compute_confidence(self, source_count: int, persistence_days: int,
-                           has_weather: bool, has_ais: bool) -> float:
-        """
-        Compute confidence score for gated signal.
-        
-        Returns:
-            Confidence score [0, 1]
-        """
-        # Base confidence from source count
-        source_score = min(source_count / 3.0, 1.0)  # Max at 3 sources
-        
-        # Persistence bonus
-        persistence_score = min(persistence_days / 5.0, 1.0)  # Max at 5 days
-        
-        # Cross-signal bonus
-        cross_signal_score = 0.0
-        if has_weather:
-            cross_signal_score += 0.2
-        if has_ais:
-            cross_signal_score += 0.2
-        
-        # Weighted combination
-        confidence = (
-            0.4 * source_score +
-            0.3 * persistence_score +
-            0.3 * cross_signal_score
-        )
-        
-        return min(confidence, 1.0)
+
+            conf = self.compute_confidence(source_count, persistence_days, cross, validated)
+            if conf < self.threshold:
+                continue
+            out.append({
+                "node_id": node_id,
+                "h3_cell": node_h3.get(node_id),
+                "timestamp": day,
+                "date": day.date(),
+                "disruption_confirmed": True,
+                "confidence": conf,
+                "source_count": source_count,
+                "persistence_days": persistence_days,
+                "has_weather_confirmation": has_weather,
+                "has_telemetry_confirmation": has_telemetry,
+                "has_validated_incident": validated,
+                "sources": sources,
+                "gated_at": datetime.utcnow(),
+            })
+        if not out:
+            return empty("osint_gated")
+        res = pd.DataFrame(out)
+        res["timestamp"] = pd.to_datetime(res["timestamp"])
+        return validate(res, "osint_gated")

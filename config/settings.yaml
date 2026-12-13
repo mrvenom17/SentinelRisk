@@ -1,209 +1,186 @@
-# SentinelGrid Configuration
-# ============================================================================
-# All thresholds and parameters must be defined here
-# No hardcoding allowed in logic files
-# If you find a magic number elsewhere, move it here immediately
-# ============================================================================
+# SentinelRisk v1.0 configuration
+# =============================================================================
+# Every threshold used by the pipeline lives here. Code reads these values;
+# tests (tests/test_pipeline_contracts.py) assert the important ones are wired.
+# =============================================================================
 
-# Spatial Configuration
-# ----------------------------------------------------------------------------
-h3_resolution: 4  # H3 cell resolution (0-15, 4 = ~50km cells)
-                  # Higher = finer granularity, more cells to process
+version: "1.0"
 
-# Temporal Windows (days)
-# ----------------------------------------------------------------------------
-# Rolling window sizes for temporal analysis
-# Short: Recent activity (detects immediate spikes)
-# Medium: Intermediate trends (detects sustained changes)
-# Long: Baseline comparison (detects regime shifts)
-time_windows:
-  short: 7   # 1 week - immediate anomaly detection
-  medium: 30  # 1 month - trend detection
-  long: 90    # 3 months - baseline comparison
+# H3 resolution used only to tag records with a hex cell (display / spatial
+# joins). Records are keyed by node_id, so co-located ports that share a cell
+# (HKG-001/SHE-001, LAX-001/LGB-001 at res 4) keep separate telemetry.
+h3_resolution: 4
 
-# Baseline Configuration
-# ----------------------------------------------------------------------------
+# -----------------------------------------------------------------------------
+# Pipeline windows
+# -----------------------------------------------------------------------------
+pipeline:
+  history_days: 730          # baseline lookback, strictly BEFORE the evaluation window start
+  live_window_days: 7        # scheduler / main.py default window
+  backtest_pre_days: 30      # replay window = confirmation_date - pre ... + post
+  backtest_post_days: 10
+
+time_windows:                # drift detection (trailing rolling means)
+  short: 7
+  long: 90
+
 baseline:
-  lookback_years: 3          # Years of historical data for baseline
-  seasonal_adjustment: true  # Use seasonal baselines (monthly)
-  min_samples: 30            # Minimum samples required for valid baseline
+  seasonal_adjustment: true  # month-of-year baselines when enough samples exist
+  min_samples: 30            # minimum history samples per (node, metric)
+  seasonal_min_samples: 5    # minimum samples per (node, metric, month)
 
-# Anomaly Detection Thresholds
-# ----------------------------------------------------------------------------
-# Z-score thresholds: standard deviations from baseline mean
-# weak: 1.5σ = ~87% of normal distribution (moderate anomaly)
-# strong: 2.5σ = ~99% of normal distribution (significant anomaly)
 anomaly_thresholds:
   zscore:
-    weak: 1.5    # Moderate anomaly threshold (1.5 standard deviations)
-    strong: 2.5  # Strong anomaly threshold (2.5 standard deviations)
+    weak: 1.5
+    strong: 2.5
   drift:
-    min_shift_ratio: 0.2  # 20% shift from baseline = regime shift indicator
+    min_shift_ratio: 0.2     # |short_mean - long_mean| / |long_mean|
 
-# Risk Logic
-# ----------------------------------------------------------------------------
-# Rules for flagging regions as "at risk"
+# Signals scored for anomalies. direction = which deviation is adverse:
+#   up   -> high values are adverse (z)
+#   down -> low values are adverse (-z)
+#   both -> |z|
+# transform: log1p is applied before z-scoring (zero-inflated rainfall).
+# temp_celsius is intentionally NOT an anomaly signal (heat/cold rarely stops port
+# operations; month-level baselines make it fire on ordinary seasonal drift). It
+# still contributes to OCI weather_stress.
+signals:
+  wind_speed_ms:     {category: weather,       direction: up}
+  precipitation_mm:  {category: weather,       direction: up, transform: log1p}
+  vessel_arrivals:   {category: port_activity, direction: down}
+  vessel_departures: {category: port_activity, direction: down}
+  vessels_in_port:   {category: port_activity, direction: both}
+  vessels_at_anchor: {category: port_activity, direction: up}
+
 risk_logic:
-  min_signals: 2          # Minimum anomalous signals needed to flag risk
-  lookback_days: 14       # Days to look back for signal convergence
-  require_regime_shift: false  # If true, requires regime shift + anomalies
+  min_signals: 2             # distinct adverse signals needed for risk_flag
+  lookback_days: 3           # signal convergence window (trailing, inclusive)
+  require_regime_shift: false
 
-# Signal Categories
-signal_categories:
-  weather:
-    - temp_anomaly
-    - rain_anomaly
-    - wind_anomaly
-  trade:
-    - shipping_volume
-    - port_activity
-    - trade_flow
-  social:
-    - activity_level  # Volume only - no sentiment analysis
-  finance:
-    - volatility_index
-    - liquidity_metric
-
-# Risk Type Mapping (rule-based)
-# LOCKED USE-CASE: Infrastructure Failure Early-Warning
-# Primary focus: Weather + Trade signals → Infrastructure disruption
+# Ordered: first rule whose categories are all present wins.
 risk_type_mapping:
-  infra_risk:
-    - weather
-    - trade
-  # Other risk types disabled for focused use-case
-  # unrest_risk:
-  #   - social
-  #   - finance
-  # economic_risk:
-  #   - trade
-  #   - finance
-  # environmental_risk:
-  #   - weather
+  - {risk_type: infra_risk,         requires: [weather, port_activity]}
+  - {risk_type: disruption_risk,    requires: [osint]}
+  - {risk_type: environmental_risk, requires: [weather]}
+  - {risk_type: logistics_risk,     requires: [port_activity]}
 
-# Confidence Scoring
-# ----------------------------------------------------------------------------
-# Confidence levels based on signal count and strength
-# Score = signal_count + strong_anomaly_bonus + regime_shift_bonus(2)
 confidence:
-  low_threshold: 2         # Score >= 2 = LOW confidence
-  medium_threshold: 3     # Score >= 3 = MEDIUM confidence
-  high_threshold: 4       # Score >= 4 = HIGH confidence
-  strong_anomaly_bonus: true  # +1 point per strong anomaly (>= 2.5σ)
+  low_threshold: 2
+  medium_threshold: 3
+  high_threshold: 4
+  strong_anomaly_bonus: true
+  regime_shift_bonus: 2
+  osint_bonus: 1
 
-# Detection Timing (days) - DESCRIPTIVE ONLY
-# ----------------------------------------------------------------------------
-# Historical observation: Days from posture transition to documented event
-# This is NOT a predictive capability - only descriptive statistics from past events
-# Used for reporting historical patterns, not forecasting future events
-lead_time:
-  default: 7        # Typical observation window (LOW/MEDIUM confidence)
-  high_confidence: 14  # Extended observation window (HIGH confidence)
-  regime_shift: 21    # Maximum observation window (regime shift detected)
-
-# Data Sources - Level-3: Real data only
+# -----------------------------------------------------------------------------
+# Data sources (all public / open; no synthetic fallbacks anywhere)
+# -----------------------------------------------------------------------------
 data_sources:
   weather:
+    enabled: true            # NASA POWER daily point API
+    cache_dir: data/cache/nasa_power
+  telemetry:
+    enabled: true            # IMF PortWatch daily port calls / chokepoint transits
+    cache_dir: data/cache/portwatch
+    cache_ttl_hours: 12      # for the current (incomplete) year only
+    live_gapfill_days: 3     # MarineSIa/AISStream may fill only the most recent N days (live)
+  osint:
     enabled: true
-    update_frequency_hours: 6
-    adapter: nasa_power  # Real weather data from NASA POWER
-  trade:
-    enabled: false  # Disabled - use OCI instead
-    update_frequency_hours: 12
-  social:
-    enabled: false  # Disabled - requires API authentication
-    update_frequency_hours: 24
-  finance:
-    enabled: false  # Disabled - requires API authentication
-    update_frequency_hours: 1
+    gdelt: true
+    rss: true
+    validated_incidents: true
+    validated_incidents_path: validated_incidents.csv
 
-# OCI (Operational Conditions Index) Configuration - Level-4 Upgrade
-# Weights are configurable ranges that can be calibrated
+osint:
+  allow_country_match: true  # country-name match only for nodes that are unique in their country
+  maritime_terms: [port, ports, harbour, harbor, terminal, shipping, vessel, vessels, dock,
+                   docks, canal, container, cargo, berth, maritime, strait, ship, ships]
+  alias_confidence: 0.4
+  country_confidence: 0.25
+  rss_confidence: 0.6
+  validated_confidence: 0.9
+
+# -----------------------------------------------------------------------------
+# OCI (Operational Conditions Index): oci = 1 - clip(weighted_stress - suppression, 0, 1)
+# -----------------------------------------------------------------------------
 oci:
-  # Weight ranges (min, max) for calibration
-  weight_ranges:
-    weather_weight: [0.15, 0.35]          # Environmental stress → severity driver
-    disruption_weight: [0.15, 0.35]       # Disruption presence → severity driver
-    operational_load_weight: [0.10, 0.20] # Operational load → context modifier
-    flow_continuity_weight: [0.10, 0.20]  # Flow continuity → alarm suppressor
-    waiting_pressure_weight: [0.05, 0.15] # Waiting pressure → WATCH-level amplifier
-    persistence_weight: [0.05, 0.15]      # Persistence → confidence amplifier
-  
-  # Default weights (used if calibration not run)
-  default_weights:
+  default_weights:           # must sum to 1.0 (enforced)
     weather_weight: 0.25
     disruption_weight: 0.25
     operational_load_weight: 0.15
     flow_continuity_weight: 0.15
     waiting_pressure_weight: 0.10
     persistence_weight: 0.10
-  
-  # Calibration settings
+  weight_ranges:             # calibration search space (inclusive)
+    weather_weight: [0.15, 0.35]
+    disruption_weight: [0.15, 0.35]
+    operational_load_weight: [0.10, 0.20]
+    flow_continuity_weight: [0.10, 0.20]
+    waiting_pressure_weight: [0.05, 0.15]
+    persistence_weight: [0.05, 0.15]
+  weather_scales:            # stress = min(value / scale, 1)
+    wind_extreme_ms: 20.0
+    precip_extreme_mm: 50.0
+    temp_reference_c: 25.0
+    temp_extreme_delta_c: 10.0
+  flow_suppression: 0.1      # applied ONLY when real flow telemetry exists and flow_index >= flow_healthy
+  persistence_window_days: 7
   calibration:
-    enabled: false  # Set to true to enable calibration
-    method: 'grid_search'  # 'grid_search' or 'random_search'
-    optimization_target: 'f1_score'  # 'f1_score', 'recall', 'precision'
-    validation_split: 0.2  # Fraction of data for validation
-  
-  normalization_method: zscore  # 'zscore' or 'minmax'
+    enabled: false           # true = load data/calibration/oci_weights.json if present
+    weights_path: data/calibration/oci_weights.json
+    method: random_search
+    n_iterations: 300
+    seed: 42
+    optimization_target: f1_score
+    validation_every_nth: 5  # every 5th ground-truth event (sorted) is held out
 
-# Operational Load Configuration
 operational_load:
-  flow_window_days: 7           # Rolling window for flow continuity
-  load_threshold_high: 1.5      # 150% of baseline = high load
-  flow_threshold_low: 0.7       # Flow degradation threshold
-  wait_threshold_elevated: 1.0  # Z-score threshold for elevated wait
+  flow_window_days: 7
+  load_threshold_high: 1.5   # load_index above this = high load (context only)
+  load_score_cap: 0.3
+  flow_threshold_low: 0.7    # flow_index below this = degraded
+  flow_collapse: 0.3         # flow_index below this = collapsed
+  flow_healthy: 0.8          # flow_index at/above this = healthy
+  wait_threshold_elevated: 1.0
+  wait_threshold_watch: 1.5
+  wait_score_cap: 0.2
+  low_confidence_multiplier: 0.5
 
-# OSINT Gating Configuration - Level-4 Upgrade
+# -----------------------------------------------------------------------------
+# OSINT gate
+# -----------------------------------------------------------------------------
 osint_gate:
-  # Live mode (default): Strict multi-source confirmation
-  min_sources: 2                # Minimum independent sources required (live mode)
-  min_persistence_days: 2       # Days of sustained signals required (live mode)
-  require_cross_signal: true    # Require weather/AIS alignment (live mode)
-  confidence_threshold: 0.6      # Minimum confidence to emit signal
-  
-  # Backtest mode: More lenient rules for historical evaluation
-  min_sources_backtest: 1       # Backtest: ≥1 source OR validated incident
-  min_persistence_days_backtest: 1  # Backtest: ≥1 day persistence
-  require_cross_signal_backtest: false  # Backtest: cross-signal optional
+  min_sources: 2
+  min_persistence_days: 2
+  require_cross_signal: true
+  min_sources_backtest: 1
+  min_persistence_days_backtest: 1
+  require_cross_signal_backtest: false
+  persistence_window_days: 3      # distinct article dates counted in [date-2, date]
+  full_source_count: 2            # source_score = min(source_count / 2, 1)
+  confidence_threshold: 0.6
+  confidence_weights: {source: 0.5, persistence: 0.25, cross_signal: 0.25}
+  weather_confirm_wind_ms: 20.0
+  weather_confirm_precip_mm: 50.0
+  telemetry_confirm_load_index: 0.5   # port activity collapse (load_index below this)
 
-# Port-Day Aggregation Cache Configuration
-port_daily_cache:
-  enabled: true
-  cache_path: "data/cache/port_daily.parquet"
-  update_frequency_hours: 6     # How often to update cache
-
-# Decision Posture Configuration - Level-4 Upgrade
-# Rule-based decision layer (decoupled from anomaly detection)
+# -----------------------------------------------------------------------------
+# Decision posture (single source of truth: decision/posture.py)
+# -----------------------------------------------------------------------------
 decision:
-  oci_normal: 0.7      # OCI >= 0.7 = NORMAL
-  oci_watch: 0.5       # 0.5 <= OCI < 0.7 = WATCH
-  oci_warning: 0.3     # 0.3 <= OCI < 0.5 = WARNING
-  # OCI < 0.3 = CRITICAL
-  anomaly_weak_threshold: 1.5    # Z-score for weak anomaly
-  anomaly_strong_threshold: 2.5  # Z-score for strong anomaly
+  oci_normal: 0.7            # OCI >= 0.7 NORMAL; >= 0.5 WATCH; >= 0.3 WARNING; else CRITICAL
+  oci_watch: 0.5
+  oci_warning: 0.3
+  anomaly_strong_threshold: 2.5
   min_signals_watch: 2
   min_signals_warning: 3
-  min_signals_critical: 4
-  persistence_watch: 3    # days
-  persistence_warning: 7  # days
-  persistence_critical: 14 # days
+  min_signals_critical: 4    # strong signals
+  persistence_watch: 3
+  persistence_warning: 7
+  persistence_critical: 14
+  osint_confirmed_posture: WATCH       # confirmed (gated) disruption floor
+  validated_incident_posture: WARNING  # gated validated closure notice floor
 
-# Legacy posture config (for backward compatibility)
-posture:
-  oci_normal: 0.7      # OCI >= 0.7 = NORMAL
-  oci_watch: 0.5       # 0.5 <= OCI < 0.7 = WATCH
-  oci_warning: 0.3     # 0.3 <= OCI < 0.5 = WARNING
-  min_signals_watch: 2
-  min_signals_warning: 3
-  min_signals_critical: 4
-  persistence_watch: 3    # days
-  persistence_warning: 7  # days
-  persistence_critical: 14 # days
-
-# Output Configuration
 output:
-  format: ["json", "markdown"]
-  include_raw_data: false
-  max_regions_per_brief: 50
-
+  dir: output
+  max_briefs: 500

@@ -1,164 +1,114 @@
+"""
+NASA POWER daily weather adapter (public, no authentication).
+
+API: https://power.larc.nasa.gov/api/temporal/daily/point
+Parameters: T2M (deg C), PRECTOTCORR (mm/day), WS2M (m/s).
+
+- Values <= -900 (NASA's -999 fill for unavailable days) are masked to NaN.
+- Responses are cached per (lat, lon, year) under data_sources.weather.cache_dir.
+  Only complete past years are cached, so recent days are always refreshed.
+- A failed request yields no rows for that node; the pipeline marks those
+  node-days weather_status="MISSING". Nothing is ever fabricated.
+"""
+
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
-from typing import Dict, Optional, List
-import pandas as pd
-import numpy as np
-from datetime import datetime
+import json
 import logging
+import time
+from datetime import date, datetime
+from pathlib import Path
+from typing import Dict, List, Optional
+
+import numpy as np
+import pandas as pd
+import requests
 
 logger = logging.getLogger(__name__)
 
-
-class DataSourceAdapter(ABC):
-    """Abstract adapter. Implementations must fetch raw facts only.
-
-    fetch must return a DataFrame with at least these columns:
-      - timestamp
-      - lat
-      - lon
-      - source  (string identifier of the adapter)
-      - any signal value columns (one or more)
-
-    Adapters MUST NOT perform aggregation, interpretation, smoothing beyond
-    what the source provides. They should return facts as-is.
-    
-    LEVEL-3: Adapters must use real, public, legally accessible data only.
-    No synthetic data generators allowed.
-    """
-
-    @abstractmethod
-    def fetch(self, start_time: datetime, end_time: datetime, 
-              region_bounds: Optional[Dict] = None,
-              watchlist_nodes: Optional[List[Dict]] = None) -> pd.DataFrame:
-        """
-        Fetch raw data from the source.
-        
-        Args:
-            start_time: Start of time range
-            end_time: End of time range
-            region_bounds: Optional geographic bounds
-            watchlist_nodes: Optional list of watchlist nodes to fetch data for
-        
-        Returns:
-            DataFrame with timestamp, lat, lon, signal columns, source
-        """
-        raise NotImplementedError()
+NASA_URL = "https://power.larc.nasa.gov/api/temporal/daily/point"
+PARAM_MAP = {"T2M": "temp_celsius", "PRECTOTCORR": "precipitation_mm", "WS2M": "wind_speed_ms"}
+MISSING_SENTINEL = -900.0
 
 
-class NASAWeatherAdapter(DataSourceAdapter):
-    """
-    NASA POWER (Prediction of Worldwide Energy Resources) weather adapter.
-    
-    Fetches real weather data from NASA POWER API:
-    - Wind speed (m/s)
-    - Precipitation (mm/day)
-    - Temperature (Celsius)
-    
-    API: https://power.larc.nasa.gov/api/pages/
-    Free, public, no authentication required.
-    """
-    
-    def __init__(self, base_url: str = "https://power.larc.nasa.gov/api/temporal/daily/point"):
+def mask_sentinels(values: Dict[str, float]) -> Dict[str, float]:
+    """NASA POWER uses -999 for missing data; map anything <= -900 to NaN."""
+    out = {}
+    for k, v in values.items():
+        try:
+            fv = float(v)
+        except (TypeError, ValueError):
+            fv = np.nan
+        out[k] = np.nan if (np.isnan(fv) or fv <= MISSING_SENTINEL) else fv
+    return out
+
+
+class NASAWeatherAdapter:
+    def __init__(self, cache_dir: Optional[str] = None, base_url: str = NASA_URL, timeout: int = 60):
         self.base_url = base_url
-    
-    def fetch(self, start_time: datetime, end_time: datetime,
-              region_bounds: Optional[Dict] = None,
-              watchlist_nodes: Optional[List[Dict]] = None) -> pd.DataFrame:
-        """
-        Fetch weather data from NASA POWER API.
-        
-        If watchlist_nodes provided, only fetch for those locations.
-        Otherwise, use region_bounds to determine locations.
-        """
-        import requests
-        
-        if watchlist_nodes:
-            # LEVEL-3: Only fetch for watchlist nodes
-            locations = [(node['lat'], node['lon']) for node in watchlist_nodes]
-        elif region_bounds:
-            # Fallback: sample points in region (not ideal, but for backward compat)
-            logger.warning("Using region_bounds instead of watchlist - not Level-3 compliant")
-            lat_step = (region_bounds['north'] - region_bounds['south']) / 5
-            lon_step = (region_bounds['east'] - region_bounds['west']) / 5
-            locations = [
-                (lat, lon)
-                for lat in np.arange(region_bounds['south'], region_bounds['north'], lat_step)
-                for lon in np.arange(region_bounds['west'], region_bounds['east'], lon_step)
-            ]
-        else:
-            logger.error("No watchlist_nodes or region_bounds provided")
-            return pd.DataFrame()
-        
-        all_data = []
-        
-        for lat, lon in locations:
+        self.timeout = timeout
+        self.cache_dir = Path(cache_dir) if cache_dir else None
+        if self.cache_dir:
+            self.cache_dir.mkdir(parents=True, exist_ok=True)
+
+    # -- network (monkeypatched in tests) ---------------------------------
+    def _request(self, lat: float, lon: float, start: date, end: date) -> Optional[dict]:
+        params = {
+            "parameters": ",".join(PARAM_MAP),
+            "community": "RE",
+            "longitude": lon,
+            "latitude": lat,
+            "start": start.strftime("%Y%m%d"),
+            "end": end.strftime("%Y%m%d"),
+            "format": "JSON",
+        }
+        for attempt in range(4):
             try:
-                # NASA POWER API parameters
-                params = {
-                    'parameters': 'T2M,PRECTOTCORR,WS2M',  # Temp, Precip, Wind
-                    'community': 'RE',
-                    'longitude': lon,
-                    'latitude': lat,
-                    'start': start_time.strftime('%Y%m%d'),
-                    'end': end_time.strftime('%Y%m%d'),
-                    'format': 'JSON'
-                }
-                
-                response = requests.get(self.base_url, params=params, timeout=30)
-                response.raise_for_status()
-                data = response.json()
-                
-                # Parse NASA POWER response
-                if 'properties' in data and 'parameter' in data['properties']:
-                    params_data = data['properties']['parameter']
-                    
-                    # Extract time series
-                    dates = pd.to_datetime(list(params_data['T2M'].keys()), format='%Y%m%d')
-                    
-                    for date in dates:
-                        date_str = date.strftime('%Y%m%d')
-                        all_data.append({
-                            'timestamp': date,
-                            'lat': lat,
-                            'lon': lon,
-                            'temp_celsius': params_data['T2M'].get(date_str, np.nan),
-                            'precipitation_mm': params_data['PRECTOTCORR'].get(date_str, np.nan),
-                            'wind_speed_ms': params_data['WS2M'].get(date_str, np.nan)
-                        })
-            
-            except Exception as e:
-                logger.warning(f"Failed to fetch NASA POWER data for ({lat}, {lon}): {e}")
+                r = requests.get(self.base_url, params=params, timeout=self.timeout)
+                r.raise_for_status()
+                return r.json().get("properties", {}).get("parameter")
+            except Exception as e:  # network / JSON / rate-limit errors -> retry, then missing data
+                logger.warning(f"NASA POWER request failed for ({lat}, {lon}) {start}..{end} "
+                               f"(attempt {attempt + 1}/4): {e}")
+                time.sleep(2 ** attempt)
+        return None
+
+    def _year(self, lat: float, lon: float, year: int) -> Optional[pd.DataFrame]:
+        today = date.today()
+        start, end = date(year, 1, 1), min(date(year, 12, 31), today)
+        cache = self.cache_dir / f"{lat:.4f}_{lon:.4f}_{year}.json" if self.cache_dir else None
+        params = None
+        if cache and cache.exists():
+            params = json.loads(cache.read_text())
+        if params is None:
+            params = self._request(lat, lon, start, end)
+            if params is None:
+                return None
+            if cache and year < today.year:
+                cache.write_text(json.dumps(params))
+        dates = sorted(params.get("T2M", {}).keys())
+        rows = []
+        for d in dates:
+            vals = mask_sentinels({col: params.get(p, {}).get(d) for p, col in PARAM_MAP.items()})
+            rows.append({"timestamp": pd.Timestamp(datetime.strptime(d, "%Y%m%d")), **vals})
+        return pd.DataFrame(rows)
+
+    def fetch(self, start_time: datetime, end_time: datetime, nodes: List[Dict]) -> pd.DataFrame:
+        """Daily weather for each node in [start_time, end_time] (dates inclusive)."""
+        start_d, end_d = pd.Timestamp(start_time).normalize(), pd.Timestamp(end_time).normalize()
+        frames = []
+        for node in nodes:
+            parts = [self._year(float(node["lat"]), float(node["lon"]), y)
+                     for y in range(start_d.year, end_d.year + 1)]
+            parts = [p for p in parts if p is not None and len(p)]
+            if not parts:
                 continue
-        
-        if not all_data:
-            logger.warning("No weather data fetched from NASA POWER")
-            return pd.DataFrame()
-        
-        df = pd.DataFrame(all_data)
-        df['source'] = 'nasa_power'
-        
-        return df
-
-
-class ERA5WeatherAdapter(DataSourceAdapter):
-    """
-    ERA5 Reanalysis weather adapter (alternative to NASA POWER).
-    
-    Uses CDS API (requires registration but free):
-    https://cds.climate.copernicus.eu/
-    
-    This is a placeholder - actual implementation requires CDS API key.
-    """
-    
-    def fetch(self, start_time: datetime, end_time: datetime,
-              region_bounds: Optional[Dict] = None,
-              watchlist_nodes: Optional[List[Dict]] = None) -> pd.DataFrame:
-        """
-        Fetch weather data from ERA5.
-        
-        NOTE: This requires CDS API registration and key.
-        Placeholder implementation - connect to real CDS API in production.
-        """
-        logger.warning("ERA5 adapter not fully implemented - requires CDS API key")
-        return pd.DataFrame()
+            df = pd.concat(parts, ignore_index=True)
+            df = df[(df["timestamp"] >= start_d) & (df["timestamp"] <= end_d)].copy()
+            df["node_id"] = node["node_id"]
+            frames.append(df)
+        if not frames:
+            return pd.DataFrame(columns=["node_id", "timestamp"] + list(PARAM_MAP.values()))
+        out = pd.concat(frames, ignore_index=True)
+        out["timestamp"] = pd.to_datetime(out["timestamp"])
+        return out.drop_duplicates(["node_id", "timestamp"])

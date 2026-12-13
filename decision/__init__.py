@@ -1,7 +1,5 @@
-"""
-Decision Module - Level-4 Upgrade
-"""
+"""Decision layer: rule-based postures."""
 
 from .posture import RuleBasedPostureDecision
 
-__all__ = ['RuleBasedPostureDecision']
+__all__ = ["RuleBasedPostureDecision"]

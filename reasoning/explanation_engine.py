@@ -1,354 +1,131 @@
 """
-Explanation Engine Module
+Template explanations, baseline comparisons and decision hints.
 
-Purpose: Generate human-readable explanations for every flagged region.
-Template-driven - no LLM creativity. Every explanation must be traceable.
+Every sentence is derived from columns in the node-day frame (signal_details,
+<metric>_baseline_mean, load/flow/wait, gated OSINT), so each claim is traceable.
+No prediction language.
 """
 
-import pandas as pd
-import numpy as np
+from __future__ import annotations
+
+import math
 from typing import Dict, List, Optional
-import yaml
-from datetime import datetime
+
+import pandas as pd
+
+from pipeline.config import load_config
+
+SIGNAL_TEXT = {
+    "wind_speed_ms": ("wind speed", "m/s"),
+    "precipitation_mm": ("precipitation", "mm/day"),
+    "temp_celsius": ("temperature", "°C"),
+    "vessel_arrivals": ("vessel arrivals/transits", "per day"),
+    "vessel_departures": ("vessel departures", "per day"),
+    "vessels_in_port": ("vessels in port", ""),
+    "vessels_at_anchor": ("vessels at anchor", ""),
+}
+
+RISK_TEXT = {
+    "infra_risk": "infrastructure disruption",
+    "disruption_risk": "reported operational disruption",
+    "environmental_risk": "environmental (weather) stress",
+    "logistics_risk": "port-activity disruption",
+    "unknown_risk": "unclassified stress",
+    "none": "no significant stress",
+}
+
+HINTS = {
+    "infra_risk": "Verify port/terminal status with the port authority; check marine weather warnings; "
+                  "review routing alternatives for exposed cargo.",
+    "disruption_risk": "Confirm the reported disruption with official notices; contact agents/carriers for berth "
+                       "and gate status.",
+    "environmental_risk": "Check marine weather warnings and port weather restrictions; monitor for "
+                          "follow-on operational impact.",
+    "logistics_risk": "Review vessel call schedules and carrier advisories; check for congestion or "
+                      "reduced terminal throughput.",
+}
+
+
+def _f(x) -> Optional[float]:
+    try:
+        v = float(x)
+    except (TypeError, ValueError):
+        return None
+    return None if math.isnan(v) else v
 
 
 class ExplanationEngine:
-    """
-    Generates explainable intelligence briefs for flagged regions.
-    All explanations are template-based and traceable to source data.
-    """
-    
-    def __init__(self, config_path: str = "config/settings.yaml"):
-        """Initialize with configuration."""
-        with open(config_path, 'r') as f:
-            self.config = yaml.safe_load(f)
-        
-        self.signal_categories = self.config.get('signal_categories', {})
-    
-    def generate_explanations(self, fused_df: pd.DataFrame,
-                             anomaly_scores_df: pd.DataFrame,
-                             baselines_df: pd.DataFrame,
-                             h3_col: str = 'h3_cell',
-                             timestamp_col: str = 'timestamp') -> pd.DataFrame:
-        """
-        Generate explanations for all flagged regions.
-        
-        Args:
-            fused_df: DataFrame from signal_fusion.py with risk flags
-            anomaly_scores_df: DataFrame from anomaly_scores.py
-            baselines_df: DataFrame from baselines.py
-            h3_col: Name of H3 cell column
-            timestamp_col: Name of timestamp column
-        
-        Returns:
-            DataFrame with explanation text added
-        """
-        explained = fused_df.copy()
-        
-        # Merge with anomaly scores for details
-        explained = pd.merge(
-            explained,
-            anomaly_scores_df,
-            on=[h3_col, timestamp_col],
-            how='left',
-            suffixes=('', '_score')
-        )
-        
-        explanations = []
-        
-        for _, row in explained.iterrows():
-            if not row.get('risk_flag', False):
-                explanations.append("")
-                continue
-            
-            explanation = self._generate_single_explanation(row, baselines_df)
-            explanations.append(explanation)
-        
-        explained['explanation'] = explanations
-        
-        return explained
-    
-    def _build_operational_context(self, load_index: float, flow_index: float,
-                                   wait_pressure: float, posture: str) -> str:
-        """
-        Build operational context explanation.
-        
-        Explains:
-        - Load state (busy vs normal)
-        - Wait state (elevated vs normal)
-        - Flow continuity (healthy vs degrading)
-        - Why congestion is or is not a problem
-        """
-        context_parts = []
-        
-        # Load state
-        if load_index > 1.5:
-            context_parts.append(f"operational load is elevated ({load_index:.1f}x baseline)")
-        elif load_index < 0.8:
-            context_parts.append(f"operational load is below normal ({load_index:.1f}x baseline)")
-        else:
-            context_parts.append("operational load is normal")
-        
-        # Flow continuity
-        if flow_index >= 0.8:
-            context_parts.append("flow continuity is healthy (departures ≈ arrivals)")
-        elif flow_index >= 0.7:
-            context_parts.append("flow continuity is slightly degraded")
-        elif flow_index >= 0.3:
-            context_parts.append("flow continuity is degraded (departures < arrivals)")
-        else:
-            context_parts.append("flow continuity has collapsed (severe departure deficit)")
-        
-        # Wait pressure
-        if wait_pressure > 1.5:
-            context_parts.append("waiting pressure is significantly elevated")
-        elif wait_pressure > 1.0:
-            context_parts.append("waiting pressure is elevated")
-        elif wait_pressure < -1.0:
-            context_parts.append("waiting pressure is below normal")
-        else:
-            context_parts.append("waiting pressure is normal")
-        
-        # Combine into explanation
-        if len(context_parts) == 0:
-            return "Operational conditions are within normal parameters."
-        
-        explanation = f"Current operational state: {', '.join(context_parts)}."
-        
-        # Add interpretation based on posture
-        if posture == 'NORMAL':
-            if load_index > 1.5 and flow_index >= 0.8:
-                explanation += " Port is busy but functioning normally with healthy flow."
-            else:
-                explanation += " Operations are within normal parameters."
-        elif posture == 'WATCH':
-            if load_index > 1.5 and wait_pressure > 1.0 and flow_index >= 0.7:
-                explanation += " Port is under operational pressure but flow remains intact."
-            else:
-                explanation += " Elevated conditions observed, monitoring recommended."
-        elif posture == 'WARNING':
-            if flow_index < 0.7:
-                explanation += " Flow degradation observed, indicating operational stress."
-            else:
-                explanation += " Significant operational stress detected."
-        elif posture == 'CRITICAL':
-            if flow_index < 0.3:
-                explanation += " Flow collapse detected, indicating severe operational failure."
-            else:
-                explanation += " Critical operational conditions detected."
-        
-        return explanation
-    
-    def _generate_single_explanation(self, row: pd.Series,
-                                    baselines_df: pd.DataFrame) -> str:
-        """
-        Generate explanation for a single flagged region.
-        
-        Template format includes operational load context:
-        - Load state (busy vs normal)
-        - Wait state (elevated vs normal)
-        - Flow continuity (healthy vs degrading)
-        - Why congestion is or is not a problem
-        """
-        h3_cell = row.get('h3_cell', 'Unknown')
-        risk_type = row.get('risk_type', 'unknown_risk')
-        signal_details = row.get('signal_details', [])
-        timestamp = row.get('timestamp', datetime.now())
-        
-        # Get operational load metrics (with defaults if not present)
-        load_index = row.get('load_index', 1.0)
-        if pd.isna(load_index):
-            load_index = 1.0
-        flow_index = row.get('flow_index', 1.0)
-        if pd.isna(flow_index):
-            flow_index = 1.0
-        wait_pressure = row.get('wait_pressure', 0.0)
-        if pd.isna(wait_pressure):
-            wait_pressure = 0.0
-        posture = row.get('posture', 'NORMAL')
-        
-        # Build operational context
-        op_context = self._build_operational_context(float(load_index), float(flow_index), float(wait_pressure), str(posture))
-        
-        if not signal_details:
-            return f"Region {h3_cell} flagged for {risk_type}. {op_context}"
-        
-        # Build signal descriptions
-        signal_descriptions = []
-        
-        for detail in signal_details:
-            signal = detail.get('signal', 'unknown')
-            zscore = detail.get('zscore', 0.0)
-            anomaly_level = detail.get('anomaly_level', 'unknown')
-            
-            # Format z-score
-            abs_z = abs(zscore)
-            z_str = f"{abs_z:.1f}σ"
-            
-            # Get signal description
-            signal_desc = self._describe_signal(signal)
-            
-            # Get anomaly strength description
-            if anomaly_level == 'strong':
-                strength = "strong"
-            elif anomaly_level == 'weak':
-                strength = "moderate"
-            else:
-                strength = "mild"
-            
-            signal_descriptions.append(
-                f"{signal_desc} ({z_str}, {strength} anomaly)"
-            )
-        
-        # Combine signal descriptions
-        if len(signal_descriptions) == 1:
-            signal_text = signal_descriptions[0]
-        elif len(signal_descriptions) == 2:
-            signal_text = f"{signal_descriptions[0]} combined with {signal_descriptions[1]}"
-        else:
-            signal_text = ", ".join(signal_descriptions[:-1]) + f", and {signal_descriptions[-1]}"
-        
-        # Get baseline period
-        baseline_period = "3-year seasonal"  # From config
-        
-        # Get risk type description
-        risk_desc = self._describe_risk_type(risk_type)
-        
-        # Build explanation with conservative language
-        # LEVEL-3: NO prediction claims - only current risk condition assessment
-        # Format: What changed → Why it matters (NO future predictions)
-        explanation = (
-            f"Node {h3_cell} currently shows {signal_text}, "
-            f"diverging from its {baseline_period} baseline. "
-            f"The convergence of these anomalies indicates {risk_desc} conditions are present. "
-        )
-        
-        # Add operational context
-        explanation += f" {op_context}"
-        
-        # Add conservative closing
-        explanation += (
-            f" This pattern has been observed in historical disruption events, "
-            f"but does not predict future occurrences."
-        )
-        
-        return explanation
-    
-    def _describe_signal(self, signal: str) -> str:
-        """Convert signal name to human-readable description."""
-        signal_map = {
-            'temp_anomaly': 'abnormal temperature deviation',
-            'rain_anomaly': 'rainfall anomaly',
-            'wind_anomaly': 'wind pattern anomaly',
-            'shipping_volume': 'shipping slowdown',
-            'port_activity': 'port activity disruption',
-            'trade_flow': 'trade flow disruption',
-            'activity_level': 'abnormal activity level',
-            'sentiment_index': 'sentiment shift',
-            'volatility_index': 'market volatility spike',
-            'liquidity_metric': 'liquidity disruption'
-        }
-        
-        return signal_map.get(signal, signal.replace('_', ' '))
-    
-    def _describe_risk_type(self, risk_type: str) -> str:
-        """Convert risk type to human-readable description."""
-        risk_map = {
-            'infra_risk': 'infrastructure disruption',
-            'unrest_risk': 'social unrest',
-            'economic_risk': 'economic stress',
-            'environmental_risk': 'environmental disruption',
-            'logistics': 'logistics disruption',
-            'social': 'social disruption',
-            'financial': 'financial stress'
-        }
-        
-        return risk_map.get(risk_type, risk_type.replace('_', ' '))
-    
-    def generate_decision_hints(self, explained_df: pd.DataFrame) -> pd.DataFrame:
-        """
-        Generate decision hints based on risk type and confidence.
-        
-        Returns DataFrame with decision_hint column added.
-        """
-        hints_df = explained_df.copy()
-        
-        decision_hints = []
-        
-        for _, row in hints_df.iterrows():
-            if not row.get('risk_flag', False):
-                decision_hints.append("")
-                continue
-            
-            risk_type = row.get('risk_type', 'unknown')
-            signal_count = row.get('anomalous_signal_count', 0)
-            
-            # Generate hint based on risk type with actionable guidance
-            confidence = row.get('confidence', 'LOW')
-            
-            if risk_type == 'infra_risk':
-                hint = "Action: Verify port/shipping status. Check weather forecasts. "
-                hint += "Prepare logistics alternatives if confidence is HIGH."
-            elif risk_type == 'unrest_risk':
-                hint = "Action: Monitor social media activity levels. "
-                hint += "Review financial market indicators. Increase local awareness."
-            elif risk_type == 'economic_risk':
-                hint = "Action: Review trade flow data. Check market volatility. "
-                hint += "Assess supply chain exposure."
-            elif risk_type == 'environmental_risk':
-                hint = "Action: Verify weather conditions. Check resource availability. "
-                hint += "Monitor for cascading infrastructure impacts."
-            else:
-                hint = "Action: Monitor situation closely. Gather additional intelligence. "
-                hint += "Review all available signals."
-            
-            # Add confidence and signal context
-            if confidence == 'HIGH':
-                hint += " HIGH confidence: Multiple strong signals detected."
-            elif signal_count >= 4:
-                hint += " Multiple converging signals indicate elevated risk."
-            elif signal_count >= 2:
-                hint += " Multiple signals detected."
-            
-            decision_hints.append(hint)
-        
-        hints_df['decision_hint'] = decision_hints
-        
-        return hints_df
+    def __init__(self, config_path: Optional[str] = None):
+        self.history_days = int(load_config(config_path).get("pipeline", {}).get("history_days", 730))
 
+    def baseline_comparison(self, row: Dict) -> str:
+        parts = []
+        for d in row.get("signal_details") or []:
+            m = d["signal"]
+            name, unit = SIGNAL_TEXT.get(m, (m, ""))
+            cur, base = _f(row.get(m)), _f(row.get(f"{m}_baseline_mean"))
+            if cur is not None and base is not None:
+                parts.append(f"{name} {cur:.1f}{(' ' + unit) if unit else ''} vs seasonal mean {base:.1f} "
+                             f"(z={d['zscore']:+.1f})")
+            else:
+                parts.append(f"{name} z={d['zscore']:+.1f} (peak in last window)")
+        if not parts:
+            return f"All monitored signals within ±1.5σ of their {self.history_days}-day seasonal baseline."
+        return "; ".join(parts)
 
-if __name__ == "__main__":
-    # Example usage
-    engine = ExplanationEngine()
-    
-    # Create sample data
-    fused_df = pd.DataFrame({
-        'h3_cell': ['a'],
-        'timestamp': [datetime(2024, 1, 15)],
-        'risk_flag': [True],
-        'risk_type': ['infra_risk'],
-        'anomalous_signals': [['temp_anomaly', 'shipping_volume']],
-        'signal_details': [[
-            {'signal': 'temp_anomaly', 'zscore': 2.8, 'anomaly_level': 'strong'},
-            {'signal': 'shipping_volume', 'zscore': 2.2, 'anomaly_level': 'strong'}
-        ]]
-    })
-    
-    anomaly_scores = pd.DataFrame({
-        'h3_cell': ['a'],
-        'timestamp': [datetime(2024, 1, 15)]
-    })
-    
-    baselines = pd.DataFrame({
-        'h3_cell': ['a'],
-        'metric': ['temp_anomaly']
-    })
-    
-    explained = engine.generate_explanations(fused_df, anomaly_scores, baselines)
-    print("Explanations:")
-    print(explained[['h3_cell', 'risk_type', 'explanation']])
-    
-    with_hints = engine.generate_decision_hints(explained)
-    print("\nWith decision hints:")
-    print(with_hints[['h3_cell', 'explanation', 'decision_hint']])
+    def operational_context(self, row: Dict) -> str:
+        load, flow, wait = _f(row.get("load_index")), _f(row.get("flow_index")), _f(row.get("wait_pressure"))
+        if load is None and flow is None and wait is None:
+            return "Port telemetry unavailable for this day (no fabricated values)."
+        bits = []
+        if load is not None:
+            basis = "arrivals" if row.get("load_basis") == "vessel_arrivals" else "vessels in port"
+            bits.append(f"activity ({basis}) at {load:.2f}x seasonal median")
+        if flow is not None:
+            bits.append(f"flow index {flow:.2f}")
+        if wait is not None:
+            bits.append(f"anchorage wait pressure {wait:+.1f}σ")
+        return "Operational state: " + ", ".join(bits) + "."
 
+    def explain(self, row: Dict) -> str:
+        name = row.get("node_name") or row.get("node_id")
+        posture = row.get("posture", "NORMAL")
+        risk = RISK_TEXT.get(row.get("risk_type", "none"), row.get("risk_type"))
+        details = row.get("signal_details") or []
+        text = [f"{name} is at {posture} posture (OCI {(_f(row.get('oci')) or 0):.2f})."]
+        if details:
+            sig = ", ".join(f"{SIGNAL_TEXT.get(d['signal'], (d['signal'],))[0]} ({d['adverse_z']:.1f}σ {d['anomaly_level']})"
+                            for d in details)
+            text.append(f"Adverse deviations in the last window: {sig}; indicates {risk}.")
+        if row.get("disruption_confirmed"):
+            kind = "validated closure notice" if row.get("has_validated_incident") else "multi-source OSINT reports"
+            text.append(f"Disruption confirmed by {kind} (gate confidence {(_f(row.get('osint_confidence')) or 0):.2f}).")
+        if row.get("regime_shift"):
+            text.append("Short-term mean has shifted from the 90-day mean on an anomalous signal (regime shift).")
+        if int(row.get("persistence_days") or 0) > 0:
+            text.append(f"Adverse conditions persisted {int(row['persistence_days'])} consecutive day(s).")
+        text.append(self.operational_context(row))
+        if row.get("data_status") != "OK":
+            text.append(f"Data status: {row.get('data_status')} (weather {row.get('weather_status')}, "
+                        f"telemetry {row.get('telemetry_status')}).")
+        text.append("This describes current conditions; it is not a forecast.")
+        return " ".join(text)
+
+    def decision_hint(self, row: Dict) -> str:
+        if row.get("posture", "NORMAL") == "NORMAL" and row.get("risk_type", "none") == "none":
+            return "No action required; continue routine monitoring."
+        hint = HINTS.get(row.get("risk_type"), "Monitor closely and gather additional confirmation.")
+        conf = row.get("confidence")
+        if conf == "HIGH":
+            hint += " HIGH confidence: multiple strong, converging signals."
+        elif conf == "LOW":
+            hint += " LOW confidence: treat as an early indicator pending confirmation."
+        return hint
+
+    def annotate(self, frame: pd.DataFrame) -> pd.DataFrame:
+        out = frame.copy()
+        rows = out.to_dict("records")
+        out["baseline_comparison"] = [self.baseline_comparison(r) for r in rows]
+        out["explanation"] = [self.explain(r) for r in rows]
+        out["decision_hint"] = [self.decision_hint(r) for r in rows]
+        return out

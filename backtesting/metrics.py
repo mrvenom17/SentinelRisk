@@ -1,117 +1,70 @@
 """
-SentinelGrid Backtesting Engine - Metrics Calculator
+Backtest metrics from real outcome counts.
 
-Purpose: Compute precision, recall, F1-score, false positive rate, and miss rate
-from backtest event results.
+Outcomes (per event window):
+  disruption events  -> TRUE_POSITIVE (escalated >= WATCH on/before confirmation_date)
+                        or FALSE_NEGATIVE
+  negative controls  -> TRUE_NEGATIVE (stayed NORMAL for the whole window)
+                        or FALSE_POSITIVE (escalated anywhere in the window)
 
-Metrics are computed on decisions/postures, not raw anomalies or OCI.
+  precision = TP / (TP + FP)          recall    = TP / (TP + FN)
+  f1        = 2PR / (P + R)           FPR       = FP / (FP + TN)
+  miss_rate = FN / (TP + FN)          (0.0 when a denominator is 0; `*_defined` flags say so)
+
+Base-rate context: escalated_day_rate_events / _controls = share of window days at
+WATCH or above. If they are similar, window-level recall mostly reflects how often
+the system escalates at all, not event-specific skill.
 """
 
-import logging
+from __future__ import annotations
+
 from typing import Dict, List
+
 import numpy as np
 
-logger = logging.getLogger(__name__)
+NEGATIVE_CONTROL_TYPES = {"NO_DISRUPTION", "NO_FAILURE"}
+OUTCOMES = ("TRUE_POSITIVE", "FALSE_NEGATIVE", "TRUE_NEGATIVE", "FALSE_POSITIVE")
+
+
+def is_negative_control(event: Dict) -> bool:
+    return str(event.get("event_type", "")).upper() in NEGATIVE_CONTROL_TYPES
+
+
+def _ratio(a: float, b: float):
+    return (a / b, True) if b > 0 else (0.0, False)
 
 
 class MetricsCalculator:
-    """
-    Calculates backtesting metrics from event results.
-    
-    Metrics computed:
-    - Precision: TP / (TP + FP)
-    - Recall: TP / (TP + FN)
-    - F1-Score: 2 * (precision * recall) / (precision + recall)
-    - False Positive Rate: FP / (FP + TN)
-    - Miss Rate: FN / (TP + FN)
-    """
-    
     def compute_metrics(self, event_results: List[Dict]) -> Dict:
-        """
-        Compute aggregate metrics from event results.
-        
-        Args:
-            event_results: List of event result dictionaries with 'outcome' field
-        
-        Returns:
-            Dictionary with computed metrics
-        """
-        if not event_results:
-            return self._empty_metrics()
-        
-        # Count outcomes
-        true_positives = sum(1 for r in event_results if r.get('outcome') == 'TRUE_POSITIVE')
-        false_negatives = sum(1 for r in event_results if r.get('outcome') == 'FALSE_NEGATIVE')
-        false_positives = 0  # Will be computed separately from escalation events without ground truth
-        
-        total_events = len(event_results)
-        
-        # Compute basic metrics
-        precision = true_positives / (true_positives + false_positives) if (true_positives + false_positives) > 0 else 0.0
-        recall = true_positives / (true_positives + false_negatives) if (true_positives + false_negatives) > 0 else 0.0
-        f1_score = 2 * (precision * recall) / (precision + recall) if (precision + recall) > 0 else 0.0
-        
-        # False positive rate: FP / (FP + TN)
-        # For backtesting, we consider events without ground truth as potential false positives
-        # This is a simplified calculation - in practice, you'd need to track all escalations
-        # and compare against ground truth to identify false positives
-        false_positive_rate = false_positives / (false_positives + (total_events - true_positives - false_negatives)) if (false_positives + (total_events - true_positives - false_negatives)) > 0 else 0.0
-        
-        # Miss rate: FN / (TP + FN)
-        miss_rate = false_negatives / (true_positives + false_negatives) if (true_positives + false_negatives) > 0 else 0.0
-        
-        # Compute lead time statistics from true positives
-        lead_times = [r.get('lead_time_days') for r in event_results 
-                     if r.get('outcome') == 'TRUE_POSITIVE' and r.get('lead_time_days') is not None]
-        
-        lead_time_stats = {}
-        if lead_times:
-            lead_time_stats = {
-                'mean': float(np.mean(lead_times)),
-                'median': float(np.median(lead_times)),
-                'min': int(min(lead_times)),
-                'max': int(max(lead_times)),
-                'count': len(lead_times)
-            }
-        else:
-            lead_time_stats = {
-                'mean': None,
-                'median': None,
-                'min': None,
-                'max': None,
-                'count': 0
-            }
-        
+        counts = {o: sum(1 for r in event_results if r.get("outcome") == o) for o in OUTCOMES}
+        tp, fn, tn, fp = (counts[o] for o in OUTCOMES)
+        precision, p_def = _ratio(tp, tp + fp)
+        recall, r_def = _ratio(tp, tp + fn)
+        f1 = 2 * precision * recall / (precision + recall) if (precision + recall) > 0 else 0.0
+        fpr, fpr_def = _ratio(fp, fp + tn)
+        miss, _ = _ratio(fn, tp + fn)
+        leads = [r["lead_time_days"] for r in event_results
+                 if r.get("outcome") == "TRUE_POSITIVE" and r.get("lead_time_days") is not None]
+        lead_stats = ({"mean": float(np.mean(leads)), "median": float(np.median(leads)),
+                       "min": int(min(leads)), "max": int(max(leads)), "count": len(leads)}
+                      if leads else {"mean": None, "median": None, "min": None, "max": None, "count": 0})
+        def day_rate(rows):
+            days = sum(r.get("window_days", 0) for r in rows)
+            return sum(r.get("escalated_days", 0) for r in rows) / days if days else None
+        ev = [r for r in event_results if r.get("outcome") in ("TRUE_POSITIVE", "FALSE_NEGATIVE")]
+        ct = [r for r in event_results if r.get("outcome") in ("TRUE_NEGATIVE", "FALSE_POSITIVE")]
         return {
-            'total_events': total_events,
-            'true_positives': true_positives,
-            'false_positives': false_positives,
-            'false_negatives': false_negatives,
-            'precision': precision,
-            'recall': recall,
-            'f1_score': f1_score,
-            'false_positive_rate': false_positive_rate,
-            'miss_rate': miss_rate,
-            'lead_time_stats': lead_time_stats
-        }
-    
-    def _empty_metrics(self) -> Dict:
-        """Return empty metrics structure."""
-        return {
-            'total_events': 0,
-            'true_positives': 0,
-            'false_positives': 0,
-            'false_negatives': 0,
-            'precision': 0.0,
-            'recall': 0.0,
-            'f1_score': 0.0,
-            'false_positive_rate': 0.0,
-            'miss_rate': 0.0,
-            'lead_time_stats': {
-                'mean': None,
-                'median': None,
-                'min': None,
-                'max': None,
-                'count': 0
-            }
+            "total_events": len(event_results),
+            "escalated_day_rate_events": day_rate(ev),
+            "escalated_day_rate_controls": day_rate(ct),
+            "disruption_events": tp + fn,
+            "negative_controls": tn + fp,
+            "true_positives": tp, "false_negatives": fn,
+            "true_negatives": tn, "false_positives": fp,
+            "precision": precision, "precision_defined": p_def,
+            "recall": recall, "recall_defined": r_def,
+            "f1_score": f1,
+            "false_positive_rate": fpr, "false_positive_rate_defined": fpr_def,
+            "miss_rate": miss,
+            "lead_time_stats": lead_stats,
         }

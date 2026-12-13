@@ -1,5 +1,5 @@
 /**
- * NodeDetail Component - Level-4 Operational Dashboard
+ * NodeDetail - SentinelRisk v1.0
  * 
  * Node drill-down panel showing:
  * - Node metadata
@@ -14,6 +14,9 @@
 
 import React, { useEffect, useState } from 'react';
 import { getNode, getPostureHistory } from '../api';
+
+const fmt = (v, digits = 2, suffix = '') => (v === null || v === undefined || Number.isNaN(Number(v)) ? 'n/a' : `${Number(v).toFixed(digits)}${suffix}`);
+const has = (v) => v !== null && v !== undefined;
 
 const POSTURE_COLORS = {
   NORMAL: '#4CAF50',
@@ -41,7 +44,7 @@ export default function NodeDetail({ nodeId, onClose, onEscalate }) {
         setNode(nodeData);
         setPostureHistory(historyData);
       } catch (error) {
-        console.error('Failed to load node data:', error);
+        setNode(null);
       } finally {
         setLoading(false);
       }
@@ -90,7 +93,7 @@ export default function NodeDetail({ nodeId, onClose, onEscalate }) {
             </div>
             <div className="info-item">
               <label>Location:</label>
-              <span>{node.lat.toFixed(4)}, {node.lon.toFixed(4)}</span>
+              <span>{fmt(node.lat, 4)}, {fmt(node.lon, 4)}</span>
             </div>
             {node.country && (
               <div className="info-item">
@@ -117,7 +120,7 @@ export default function NodeDetail({ nodeId, onClose, onEscalate }) {
             </div>
             <div className="status-row">
               <label>Operational Conditions Index (OCI):</label>
-              <span className="oci-value">{node.oci.toFixed(3)}</span>
+              <span className="oci-value">{fmt(node.oci, 3)}</span>
               <span className="oci-note">
                 (Higher = more favorable operating conditions)
               </span>
@@ -125,7 +128,6 @@ export default function NodeDetail({ nodeId, onClose, onEscalate }) {
             <div className="status-row">
               <label>Confidence:</label>
               <span>{node.confidence}</span>
-              <span className="confidence-note">(Empirically calibrated)</span>
             </div>
             {node.posture_reasoning && (
               <div className="status-row">
@@ -137,45 +139,61 @@ export default function NodeDetail({ nodeId, onClose, onEscalate }) {
                 </span>
               </div>
             )}
+            {node.risk_type && node.risk_type !== 'none' && (
+              <div className="status-row">
+                <label>Risk Type:</label>
+                <span>{node.risk_type}</span>
+              </div>
+            )}
             <div className="status-row">
-              <label>Last Update:</label>
-              <span>{new Date(node.timestamp).toLocaleString()}</span>
+              <label>Data Status:</label>
+              <span>{node.data_status || 'n/a'}</span>
             </div>
+            <div className="status-row">
+              <label>Assessment Date:</label>
+              <span>{node.timestamp ? new Date(node.timestamp).toLocaleDateString() : 'n/a'}</span>
+            </div>
+            {node.decision_hint && (
+              <div className="status-row">
+                <label>Decision Hint:</label>
+                <span>{node.decision_hint}</span>
+              </div>
+            )}
           </div>
         </section>
 
-        {/* Level-4: Operational Load Metrics */}
-        {(node.load_index !== undefined || node.flow_index !== undefined || node.wait_pressure !== undefined) && (
+        {/* Operational load metrics (null when telemetry is missing) */}
+        {(has(node.load_index) || has(node.flow_index) || has(node.wait_pressure)) && (
           <section className="node-section">
             <h3>Operational Load Metrics</h3>
             <div className="metrics-grid">
-              {node.load_index !== undefined && (
+              {has(node.load_index) && (
                 <div className="metric-item">
                   <label>Load Index:</label>
                   <span className={node.load_index > 1.5 ? 'metric-high' : 'metric-normal'}>
-                    {node.load_index.toFixed(2)}x
+                    {fmt(node.load_index, 2, 'x')}
                   </span>
                   <span className="metric-note">
                     ({node.load_index > 1.5 ? 'High load' : 'Normal load'})
                   </span>
                 </div>
               )}
-              {node.flow_index !== undefined && (
+              {has(node.flow_index) && (
                 <div className="metric-item">
                   <label>Flow Index:</label>
                   <span className={node.flow_index < 0.7 ? 'metric-warning' : 'metric-normal'}>
-                    {node.flow_index.toFixed(2)}
+                    {fmt(node.flow_index, 2)}
                   </span>
                   <span className="metric-note">
-                    ({node.flow_index < 0.7 ? 'Degraded' : node.flow_index < 0.3 ? 'Collapsed' : 'Healthy'})
+                    ({node.flow_index < 0.3 ? 'Collapsed' : node.flow_index < 0.7 ? 'Degraded' : 'Healthy'})
                   </span>
                 </div>
               )}
-              {node.wait_pressure !== undefined && (
+              {has(node.wait_pressure) && (
                 <div className="metric-item">
                   <label>Wait Pressure:</label>
                   <span className={node.wait_pressure > 1.0 ? 'metric-elevated' : 'metric-normal'}>
-                    {node.wait_pressure.toFixed(2)}σ
+                    {fmt(node.wait_pressure, 2, 'σ')}
                   </span>
                   <span className="metric-note">
                     ({node.wait_pressure > 1.0 ? 'Elevated' : 'Normal'})
@@ -184,8 +202,8 @@ export default function NodeDetail({ nodeId, onClose, onEscalate }) {
               )}
             </div>
             <div className="operational-note">
-              <strong>Note:</strong> High load with healthy flow indicates busy but functioning operations.
-              Flow degradation or collapse indicates operational stress.
+              <strong>Note:</strong> Load = activity vs. seasonal median (IMF PortWatch port calls/transits when
+              in-port counts are unavailable). Flow requires departures data and is shown only when reported.
             </div>
           </section>
         )}
@@ -260,7 +278,7 @@ export default function NodeDetail({ nodeId, onClose, onEscalate }) {
                   >
                     {entry.posture}
                   </div>
-                  <div className="timeline-oci">OCI: {entry.oci.toFixed(3)}</div>
+                  <div className="timeline-oci">OCI: {fmt(entry.oci, 3)}</div>
                 </div>
               ))}
             </div>

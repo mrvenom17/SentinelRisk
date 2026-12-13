@@ -3,13 +3,12 @@ AISStream.io Adapter - Secondary AIS Source
 
 Purpose: Gap-fill / fallback / confidence booster for AIS data.
 
-Design Rules:
-- AISHub = primary (daily, delayed, authoritative)
-- aisstream.io = secondary (gap-fill / fallback / confidence booster)
-- Everything stays aggregated to port-day
-- No raw AIS persisted
-- aisstream never overrides AISHub
-- aisstream only fills gaps or confirms directionality
+Design Rules (v1.0):
+- IMF PortWatch is the primary port-activity source; MarineSIa and AISStream are
+  optional gap-fill sources used only when their API keys are configured.
+- AISStream is real-time: snapshots are only ever attributed to today's UTC date
+  (fetch_snapshot refuses historical target dates).
+- Everything stays aggregated to port-day; no raw AIS persisted.
 
 Implementation:
 - Connect to WebSocket
@@ -18,15 +17,29 @@ Implementation:
 - Discard raw messages immediately
 """
 
+from __future__ import annotations
+
 import json
 import time
 import os
 import logging
 from collections import Counter
 from typing import Dict, Optional
-from datetime import datetime
+from datetime import date, datetime, timezone
 
 logger = logging.getLogger(__name__)
+
+
+def utc_today() -> date:
+    return datetime.now(timezone.utc).date()
+
+
+def is_live_date(target_date) -> bool:
+    """AISStream is a real-time stream: a snapshot may only describe today's (UTC) date."""
+    if target_date is None:
+        return True
+    d = target_date.date() if isinstance(target_date, datetime) else target_date
+    return d == utc_today()
 
 
 class AISStreamAdapter:
@@ -34,9 +47,9 @@ class AISStreamAdapter:
     AISStream.io adapter for gap-filling AIS data.
     
     This is a SECONDARY source that:
-    - Fills gaps when AISHub data is missing/sparse
+    - Fills gaps when PortWatch data is missing for the current day
     - Provides short-window snapshots
-    - Never overrides AISHub data
+    - Never overrides PortWatch data
     - Only contributes to confidence when combined with other signals
     """
     
@@ -53,8 +66,8 @@ class AISStreamAdapter:
         if not self.api_key:
             logger.warning("AISSTREAM_API_KEY not set - aisstream adapter will not be used")
     
-    def fetch_snapshot(self, lat: float, lon: float, radius_km: float = 15.0, 
-                      duration_sec: int = 180) -> Optional[Dict]:
+    def fetch_snapshot(self, lat: float, lon: float, radius_km: float = 15.0,
+                      duration_sec: int = 180, target_date=None) -> Optional[Dict]:
         """
         Fetch short-window AIS snapshot from aisstream.io.
         
@@ -71,6 +84,10 @@ class AISStreamAdapter:
             - source: "aisstream_snapshot"
             Or None if API key not set or connection fails
         """
+        if not is_live_date(target_date):
+            # Never stamp a real-time snapshot onto a historical (backtest) date.
+            logger.debug(f"AISStream refused snapshot for historical date {target_date}")
+            return None
         if not self.api_key:
             return None
         
@@ -203,7 +220,7 @@ class AISStreamAdapter:
         """
         Aggregate AISStream snapshot to port-day metrics.
         
-        Note: AISStream provides limited data compared to AISHub:
+        Note: AISStream provides limited data:
         - Only ship count estimate
         - No anchored ratio (unknown)
         - No flow delta (unknown)

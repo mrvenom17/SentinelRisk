@@ -1,93 +1,51 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "SentinelGrid Intelligence Brief",
+  "title": "SentinelRisk v1.0 Brief",
   "type": "object",
   "required": [
-    "node_id",
-    "node_name",
-    "location",
-    "posture",
-    "oci",
-    "signals",
-    "explanation",
-    "baseline_comparison",
-    "confidence"
+    "node_id", "node_name", "location", "timestamp", "posture", "posture_reasoning", "oci",
+    "confidence", "risk_type", "signals", "contributing_signals", "explanation",
+    "baseline_comparison", "decision_hint", "load_index", "flow_index", "wait_pressure",
+    "persistence_days", "data_status", "data_latency_seconds"
   ],
   "properties": {
-    "node_id": {
-      "type": "string",
-      "description": "Watchlist node identifier"
-    },
-    "node_name": {
-      "type": "string",
-      "description": "Human-readable node name"
-    },
-    "location": {
-      "type": "string",
-      "description": "Geographic location (lat, lon)"
-    },
-    "posture": {
-      "type": "string",
-      "enum": ["NORMAL", "WATCH", "WARNING", "CRITICAL"],
-      "description": "Decision posture based on OCI, signals, and persistence"
-    },
-    "oci": {
-      "type": "number",
-      "minimum": 0,
-      "maximum": 1,
-      "description": "Operational Conditions Index (operating favorability)"
-    },
-    "confidence": {
-      "type": "string",
-      "enum": ["LOW", "MEDIUM", "HIGH"],
-      "description": "Confidence level (empirically calibrated)"
-    },
+    "node_id": {"type": "string"},
+    "node_name": {"type": "string"},
+    "location": {"type": "string", "description": "lat, lon"},
+    "h3_cell": {"type": ["string", "null"]},
+    "timestamp": {"type": "string", "format": "date-time", "description": "Node-day (UTC midnight) the assessment describes"},
+    "posture": {"type": "string", "enum": ["NORMAL", "WATCH", "WARNING", "CRITICAL"]},
+    "posture_reasoning": {"type": "object"},
+    "oci": {"type": "number", "minimum": 0, "maximum": 1},
+    "oci_coverage": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "confidence": {"type": "string", "enum": ["NONE", "LOW", "MEDIUM", "HIGH"]},
+    "risk_type": {"type": "string", "enum": ["none", "infra_risk", "disruption_risk", "environmental_risk", "logistics_risk", "unknown_risk"]},
+    "risk_flag": {"type": "boolean"},
+    "regime_shift": {"type": "boolean"},
+    "disruption_confirmed": {"type": "boolean"},
     "signals": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["signal", "zscore", "anomaly_level"],
+        "required": ["signal", "zscore", "adverse_z", "anomaly_level"],
         "properties": {
-          "signal": {
-            "type": "string",
-            "description": "Signal name"
-          },
-          "zscore": {
-            "type": "number",
-            "description": "Z-score of the anomaly"
-          },
-          "anomaly_level": {
-            "type": "string",
-            "enum": ["weak", "strong", "normal", "insufficient_baseline"],
-            "description": "Anomaly strength level"
-          },
-          "timestamp": {
-            "type": "string",
-            "format": "date-time",
-            "description": "Timestamp when anomaly was detected"
-          }
+          "signal": {"type": "string"},
+          "zscore": {"type": "number"},
+          "adverse_z": {"type": "number"},
+          "anomaly_level": {"type": "string", "enum": ["weak", "strong"]},
+          "timestamp": {"type": "string", "format": "date-time"}
         }
-      },
-      "description": "List of contributing signals"
+      }
     },
-    "explanation": {
-      "type": "string",
-      "description": "Human-readable explanation of current risk conditions (NO prediction claims)"
-    },
-    "baseline_comparison": {
-      "type": "string",
-      "description": "Comparison to historical baseline"
-    },
-    "contributing_signals": {
-      "type": "array",
-      "items": {"type": "string"},
-      "description": "List of contributing signal names"
-    },
-    "timestamp": {
-      "type": "string",
-      "format": "date-time",
-      "description": "Timestamp of the risk flag"
-    }
+    "contributing_signals": {"type": "array", "items": {"type": "string"}},
+    "explanation": {"type": "string"},
+    "baseline_comparison": {"type": "string"},
+    "decision_hint": {"type": "string"},
+    "load_index": {"type": ["number", "null"]},
+    "flow_index": {"type": ["number", "null"]},
+    "wait_pressure": {"type": ["number", "null"]},
+    "persistence_days": {"type": "integer", "minimum": 0},
+    "data_status": {"type": "string", "enum": ["OK", "PARTIAL", "MISSING", "OSINT_ONLY"]},
+    "data_latency_seconds": {"type": "integer", "minimum": 0}
   }
 }
-

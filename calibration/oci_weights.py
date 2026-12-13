@@ -1,236 +1,147 @@
 """
-OCI Weights Calibration - Level-4 Upgrade
+OCI weight calibration against ground_truth_events.json.
 
-Purpose: Calibrate OCI weights within configurable ranges to optimize
-performance metrics (F1, recall, precision).
+1. Replay every event once through the shared pipeline (backtest mode) and keep
+   the per-node-day OCI component scores and posture inputs.
+2. Split events deterministically: sorted by (confirmation_date, node_id), every
+   `validation_every_nth` event is held out for validation.
+3. Search weight vectors inside `oci.weight_ranges` that sum to 1 (random search
+   with a fixed seed + the default weights as the first candidate). For each
+   candidate: OCI = OCICalculator.combine(components, weights), postures =
+   RuleBasedPostureDecision, outcomes/metrics = the backtester's own scoring.
+4. Pick the candidate with the best training `optimization_target` (ties: fewer
+   FP, then fewer escalated days), report train AND validation metrics and save
+   to data/calibration/oci_weights.json.
 
-Uses lightweight calibration (grid search or random search) to select
-optimal weights during validation.
+Calibrated weights are only used by the pipeline when oci.calibration.enabled is true.
+
+    python -m calibration.oci_weights
 """
 
-import pandas as pd
-import numpy as np
-from typing import Dict, List, Tuple, Optional
-from itertools import product
-import yaml
+from __future__ import annotations
+
+import json
 import logging
+import sys
+from datetime import datetime
 from pathlib import Path
+from typing import Dict, List, Optional, Tuple
+
+import numpy as np
+import pandas as pd
+
+from backtesting.metrics import MetricsCalculator
+from backtesting.runner import BacktestRunner
+from features.oci import WEIGHT_KEYS, check_weights
+from pipeline.config import load_config, resolve
 
 logger = logging.getLogger(__name__)
 
 
 class OCIWeightsCalibrator:
-    """
-    Calibrates OCI weights within configurable ranges.
-    
-    Uses validation data to select optimal weights that maximize
-    target metric (F1, recall, or precision).
-    """
-    
-    def __init__(self, config_path: str = "config/settings.yaml"):
-        """Initialize with configuration."""
-        with open(config_path, 'r') as f:
-            self.config = yaml.safe_load(f)
-        
-        oci_config = self.config.get('oci', {})
-        self.weight_ranges = oci_config.get('weight_ranges', {})
-        self.default_weights = oci_config.get('default_weights', {})
-        
-        calib_config = oci_config.get('calibration', {})
-        self.method = calib_config.get('method', 'grid_search')
-        self.optimization_target = calib_config.get('optimization_target', 'f1_score')
-        self.validation_split = calib_config.get('validation_split', 0.2)
-    
-    def calibrate(self, validation_data: pd.DataFrame,
-                  ground_truth: pd.DataFrame,
-                  oci_calculator,
-                  posture_engine) -> Dict[str, float]:
-        """
-        Calibrate OCI weights using validation data.
-        
-        Args:
-            validation_data: Historical data for validation
-            ground_truth: Known disruptions (port_id, date, disrupted: bool)
-            oci_calculator: OCICalculator instance
-            posture_engine: PostureEngine instance
-        
-        Returns:
-            Dictionary of calibrated weights
-        """
-        logger.info("Starting OCI weights calibration...")
-        
-        if self.method == 'grid_search':
-            return self._grid_search(validation_data, ground_truth, oci_calculator, posture_engine)
-        elif self.method == 'random_search':
-            return self._random_search(validation_data, ground_truth, oci_calculator, posture_engine)
-        else:
-            logger.warning(f"Unknown calibration method: {self.method}, using defaults")
-            return self.default_weights
-    
-    def _grid_search(self, validation_data: pd.DataFrame,
-                    ground_truth: pd.DataFrame,
-                    oci_calculator, posture_engine) -> Dict[str, float]:
-        """Grid search over weight combinations."""
-        # Generate weight candidates (simplified: 3 values per weight)
-        weight_candidates = {}
-        for weight_name, (min_val, max_val) in self.weight_ranges.items():
-            weight_candidates[weight_name] = np.linspace(min_val, max_val, 3)
-        
-        # Generate all combinations
-        weight_names = list(weight_candidates.keys())
-        weight_values = list(weight_candidates.values())
-        
-        best_weights = None
-        best_score = -1.0
-        
-        total_combinations = np.prod([len(v) for v in weight_values])
-        logger.info(f"Testing {total_combinations} weight combinations...")
-        
-        for i, combination in enumerate(product(*weight_values)):
-            if i % 10 == 0:
-                logger.info(f"Testing combination {i+1}/{total_combinations}")
-            
-            weights = dict(zip(weight_names, combination))
-            
-            # Normalize weights to sum to 1.0
-            total = sum(weights.values())
-            if total > 0:
-                weights = {k: v / total for k, v in weights.items()}
-            else:
-                continue
-            
-            # Evaluate this weight combination
-            score = self._evaluate_weights(
-                weights, validation_data, ground_truth,
-                oci_calculator, posture_engine
-            )
-            
-            if score > best_score:
-                best_score = score
-                best_weights = weights
-                logger.info(f"New best score: {best_score:.3f} with weights: {weights}")
-        
-        if best_weights is None:
-            logger.warning("No valid weight combination found, using defaults")
-            return self.default_weights
-        
-        logger.info(f"Calibration complete. Best score: {best_score:.3f}")
-        logger.info(f"Calibrated weights: {best_weights}")
-        
-        return best_weights
-    
-    def _random_search(self, validation_data: pd.DataFrame,
-                      ground_truth: pd.DataFrame,
-                      oci_calculator, posture_engine,
-                      n_iterations: int = 50) -> Dict[str, float]:
-        """Random search over weight combinations."""
-        best_weights = None
-        best_score = -1.0
-        
-        logger.info(f"Testing {n_iterations} random weight combinations...")
-        
-        for i in range(n_iterations):
-            if i % 10 == 0:
-                logger.info(f"Iteration {i+1}/{n_iterations}")
-            
-            # Generate random weights within ranges
-            weights = {}
-            for weight_name, (min_val, max_val) in self.weight_ranges.items():
-                weights[weight_name] = np.random.uniform(min_val, max_val)
-            
-            # Normalize to sum to 1.0
-            total = sum(weights.values())
-            if total > 0:
-                weights = {k: v / total for k, v in weights.items()}
-            else:
-                continue
-            
-            # Evaluate
-            score = self._evaluate_weights(
-                weights, validation_data, ground_truth,
-                oci_calculator, posture_engine
-            )
-            
-            if score > best_score:
-                best_score = score
-                best_weights = weights
-                logger.info(f"New best score: {best_score:.3f} with weights: {weights}")
-        
-        if best_weights is None:
-            logger.warning("No valid weight combination found, using defaults")
-            return self.default_weights
-        
-        logger.info(f"Calibration complete. Best score: {best_score:.3f}")
-        logger.info(f"Calibrated weights: {best_weights}")
-        
-        return best_weights
-    
-    def _evaluate_weights(self, weights: Dict[str, float],
-                         validation_data: pd.DataFrame,
-                         ground_truth: pd.DataFrame,
-                         oci_calculator, posture_engine) -> float:
-        """
-        Evaluate weight combination using validation data.
-        
-        Returns:
-            Score (F1, recall, or precision) for this weight combination
-        """
-        # Temporarily update OCI calculator weights
-        original_weights = {}
-        for weight_name, weight_value in weights.items():
-            if hasattr(oci_calculator, weight_name):
-                original_weights[weight_name] = getattr(oci_calculator, weight_name)
-                setattr(oci_calculator, weight_name, weight_value)
-        
-        try:
-            # Compute OCI with these weights
-            # (Simplified evaluation - would need full pipeline in production)
-            # For now, return a placeholder score
-            score = 0.5  # Placeholder
-            
-            # TODO: Full evaluation would:
-            # 1. Compute OCI with these weights
-            # 2. Compute postures
-            # 3. Compare with ground truth
-            # 4. Compute target metric (F1, recall, precision)
-            
-        finally:
-            # Restore original weights
-            for weight_name, weight_value in original_weights.items():
-                setattr(oci_calculator, weight_name, weight_value)
-        
-        return score
-    
-    def save_calibrated_weights(self, weights: Dict[str, float], output_path: str):
-        """Save calibrated weights to file."""
-        Path(output_path).parent.mkdir(parents=True, exist_ok=True)
-        
-        calibration_record = {
-            'calibrated_weights': weights,
-            'calibration_date': pd.Timestamp.now().isoformat(),
-            'method': self.method,
-            'optimization_target': self.optimization_target,
-            'weight_ranges': self.weight_ranges
+    def __init__(self, config_path: Optional[str] = None, runner: Optional[BacktestRunner] = None):
+        oc = load_config(config_path).get("oci", {})
+        self.weight_ranges = {k: tuple(v) for k, v in oc.get("weight_ranges", {}).items()}
+        self.default_weights = check_weights(oc.get("default_weights", {}))
+        cal = oc.get("calibration", {})
+        self.n_iterations = int(cal.get("n_iterations", 300))
+        self.seed = int(cal.get("seed", 42))
+        self.target = cal.get("optimization_target", "f1_score")
+        self.every_nth = int(cal.get("validation_every_nth", 5))
+        self.weights_path = resolve(cal.get("weights_path", "data/calibration/oci_weights.json"))
+        self.runner = runner or BacktestRunner(config_path)
+        self.metrics = MetricsCalculator()
+
+    # -- search space ------------------------------------------------------
+    def in_ranges(self, w: Dict[str, float]) -> bool:
+        return all(self.weight_ranges[k][0] - 1e-9 <= w[k] <= self.weight_ranges[k][1] + 1e-9 for k in WEIGHT_KEYS)
+
+    def candidates(self) -> List[Dict[str, float]]:
+        rng = np.random.default_rng(self.seed)
+        out = [dict(self.default_weights)]
+        tries = 0
+        while len(out) < self.n_iterations and tries < self.n_iterations * 200:
+            tries += 1
+            raw = {k: rng.uniform(*self.weight_ranges[k]) for k in WEIGHT_KEYS}
+            total = sum(raw.values())
+            w = {k: v / total for k, v in raw.items()}
+            if self.in_ranges(w):
+                out.append(w)
+        return out
+
+    def split(self, events: List[Dict]) -> Tuple[List[int], List[int]]:
+        order = sorted(range(len(events)), key=lambda i: (str(events[i]["confirmation_date"]), events[i]["node_id"]))
+        val = [i for j, i in enumerate(order) if j % self.every_nth == self.every_nth - 1]
+        train = [i for i in order if i not in set(val)]
+        return train, val
+
+    # -- evaluation --------------------------------------------------------
+    def replay_frames(self) -> List[pd.DataFrame]:
+        p = self.runner.pipeline
+        frames = []
+        for ev in self.runner.ground_truth_events:
+            conf = pd.Timestamp(ev["confirmation_date"])
+            frames.append(p.run(conf - pd.Timedelta(days=self.runner.pre_days),
+                                conf + pd.Timedelta(days=self.runner.post_days), node_ids=[ev["node_id"]]))
+        return frames
+
+    def evaluate(self, weights: Dict[str, float], frames: List[pd.DataFrame], idx: List[int]) -> Dict:
+        p = self.runner.pipeline
+        results = []
+        for i in idx:
+            f = p.oci.combine(frames[i], weights)
+            f = p.decision.compute_postures_batch(f)
+            timeline = [{"date": r["timestamp"].date(), "posture": r["posture"], "oci": r["oci"],
+                         "risk_flag": r["risk_flag"], "disruption_confirmed": r["disruption_confirmed"],
+                         "anomalous_signals": [], "data_status": r["data_status"]} for r in f.to_dict("records")]
+            results.append(self.runner.score_timeline(self.runner.ground_truth_events[i], timeline))
+        m = self.metrics.compute_metrics(results)
+        m["escalated_days"] = sum(r["escalated_days"] for r in results)
+        return m
+
+    def calibrate(self) -> Dict:
+        events = self.runner.ground_truth_events
+        frames = self.replay_frames()
+        train, val = self.split(events)
+        best, best_key = None, None
+        for w in self.candidates():
+            m = self.evaluate(w, frames, train)
+            key = (m[self.target], -m["false_positives"], -m["escalated_days"])
+            if best_key is None or key > best_key:
+                best, best_key = (w, m), key
+        weights, train_m = best
+        record = {
+            "calibrated_weights": weights,
+            "calibration_date": datetime.utcnow().isoformat() + "Z",
+            "method": "random_search", "seed": self.seed, "n_candidates": len(self.candidates()),
+            "optimization_target": self.target, "weight_ranges": self.weight_ranges,
+            "train_events": [f"{events[i]['node_id']}:{events[i]['event_type']}" for i in train],
+            "validation_events": [f"{events[i]['node_id']}:{events[i]['event_type']}" for i in val],
+            "train_metrics": train_m,
+            "validation_metrics": self.evaluate(weights, frames, val),
+            "default_weights_train_metrics": self.evaluate(self.default_weights, frames, train),
+            "default_weights_validation_metrics": self.evaluate(self.default_weights, frames, val),
         }
-        
-        import json
-        with open(output_path, 'w') as f:
-            json.dump(calibration_record, f, indent=2)
-        
-        logger.info(f"Saved calibrated weights to {output_path}")
-    
-    def load_calibrated_weights(self, input_path: str) -> Optional[Dict[str, float]]:
-        """Load calibrated weights from file."""
-        import json
-        
-        if not Path(input_path).exists():
-            return None
-        
-        try:
-            with open(input_path, 'r') as f:
-                calibration_record = json.load(f)
-            
-            return calibration_record.get('calibrated_weights')
-        except Exception as e:
-            logger.warning(f"Failed to load calibrated weights: {e}")
-            return None
+        self.save_calibrated_weights(record)
+        return record
+
+    def save_calibrated_weights(self, record: Dict, output_path: Optional[str] = None):
+        path = Path(output_path) if output_path else self.weights_path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(record, indent=2, default=str))
+        logger.info(f"Saved calibrated weights to {path}")
+
+    @staticmethod
+    def load_calibrated_weights(input_path: str) -> Optional[Dict[str, float]]:
+        p = resolve(input_path)
+        return json.loads(p.read_text()).get("calibrated_weights") if p.exists() else None
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.WARNING, stream=sys.stdout)
+    rec = OCIWeightsCalibrator().calibrate()
+    for k in ("train_metrics", "validation_metrics", "default_weights_train_metrics", "default_weights_validation_metrics"):
+        m = rec[k]
+        print(f"{k:<38} F1={m['f1_score']:.3f} P={m['precision']:.3f} R={m['recall']:.3f} "
+              f"TP={m['true_positives']} FN={m['false_negatives']} TN={m['true_negatives']} FP={m['false_positives']}")
+    print("weights:", {k: round(v, 3) for k, v in rec["calibrated_weights"].items()})

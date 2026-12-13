@@ -201,3 +201,11 @@
 .error {
   color: #f44336;
 }
+
+.settings-footer input[type="password"] {
+  margin-right: auto;
+  padding: 6px 10px;
+  min-width: 260px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}

@@ -1,146 +1,55 @@
 #!/usr/bin/env python3
 """
-Script to run SentinelGrid backtesting engine.
+SentinelRisk v1.0 backtest CLI.
 
-Usage:
-    python run_backtest.py
-
-This will:
-1. Load ground truth events from backtesting/ground_truth_events.json
-2. Replay SentinelGrid pipeline for each event (T-30 to T+10 days)
-3. Compute metrics (precision, recall, F1, lead time)
-4. Generate reports in backtesting/reports/
+    python run_backtest.py                 # full_v1 -> backtesting/reports/backtest_*.{json,md,csv}
+    python run_backtest.py --ablation      # 4 configurations -> backtesting/reports/ablation_summary.md
+    python run_backtest.py --event-type-aware-gate   # (leaks event type into gating; off by default)
 """
 
-import sys
+from __future__ import annotations
+
+import argparse
 import logging
-from pathlib import Path
+import sys
 
-# Load environment variables from .env file
-try:
-    from dotenv import load_dotenv
-    # Try multiple locations for .env file
-    env_paths = [
-        Path.cwd() / '.env',  # Current directory
-        Path(__file__).parent / '.env',  # Project root
-        Path.home() / '.env',  # Home directory
-    ]
-    for env_path in env_paths:
-        if env_path.exists():
-            load_dotenv(dotenv_path=env_path, override=False)
-            break
-except ImportError:
-    # python-dotenv not installed, skip .env loading
-    pass
+from config.load_env import load_environment
 
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
-    handlers=[
-        logging.FileHandler('backtest.log'),
-        logging.StreamHandler(sys.stdout)
-    ]
-)
+load_environment()
 
-from backtesting.runner import BacktestRunner
+from backtesting.runner import BacktestRunner  # noqa: E402
 
-def main():
-    """Run backtesting engine."""
-    print("=" * 80)
-    print("SentinelGrid Backtesting Engine")
-    print("=" * 80)
-    print()
-    print("This engine evaluates historical performance without changing live logic.")
-    print("All metrics are computed on decisions/postures, not raw anomalies.")
-    print()
-    print("Data Sources Tested:")
-    print("  - Weather: NASA POWER (historical)")
-    print("  - GDELT: Historical disruption events")
-    print("  - RSS Feeds: Port authority feeds (config/rss_feeds.yaml)")
-    print("  - MarineSIa AIS: Primary AIS source (historical aggregated)")
-    print("  - AISStream: Fallback AIS source")
-    print("  - Port Closures: Validated incidents")
-    print()
-    
-    # Initialize runner
-    try:
-        runner = BacktestRunner(
-            config_path="config/settings.yaml",
-            ground_truth_path="backtesting/ground_truth_events.json"
-        )
-    except Exception as e:
-        print(f"ERROR: Failed to initialize backtest runner: {e}")
-        import traceback
-        traceback.print_exc()
-        return 1
-    
-    # Run backtest
-    try:
-        results = runner.run_backtest(output_dir="backtesting/reports")
-        
-        # Print summary
-        print()
-        print("=" * 80)
-        print("Backtest Complete")
-        print("=" * 80)
-        print()
-        
-        metrics = results['metrics']
-        print(f"Total Events Tested: {metrics.get('total_events', 0)}")
-        print(f"True Positives: {metrics.get('true_positives', 0)}")
-        print(f"False Positives: {metrics.get('false_positives', 0)}")
-        print(f"False Negatives: {metrics.get('false_negatives', 0)}")
-        print()
-        print(f"Precision: {metrics.get('precision', 0.0):.3f}")
-        print(f"Recall: {metrics.get('recall', 0.0):.3f}")
-        print(f"F1-Score: {metrics.get('f1_score', 0.0):.3f}")
-        print(f"False Positive Rate: {metrics.get('false_positive_rate', 0.0):.3f}")
-        print(f"Miss Rate: {metrics.get('miss_rate', 0.0):.3f}")
-        print()
-        
-        if metrics.get('lead_time_stats') and metrics['lead_time_stats'].get('count', 0) > 0:
-            lt = metrics['lead_time_stats']
-            print("Lead Time Statistics:")
-            mean_lt = lt.get('mean')
-            median_lt = lt.get('median')
-            min_lt = lt.get('min')
-            max_lt = lt.get('max')
-            
-            if mean_lt is not None:
-                print(f"  Mean: {mean_lt:.1f} days")
-            else:
-                print(f"  Mean: N/A")
-            
-            if median_lt is not None:
-                print(f"  Median: {median_lt:.1f} days")
-            else:
-                print(f"  Median: N/A")
-            
-            if min_lt is not None:
-                print(f"  Min: {min_lt} days")
-            else:
-                print(f"  Min: N/A")
-            
-            if max_lt is not None:
-                print(f"  Max: {max_lt} days")
-            else:
-                print(f"  Max: N/A")
-            print()
-        
-        print("Reports generated:")
-        print("  - backtesting/reports/backtest_results.json")
-        print("  - backtesting/reports/backtest_summary.md")
-        print("  - backtesting/reports/backtest_per_event.csv")
-        print()
-        
-        return 0
-        
-    except Exception as e:
-        print(f"ERROR: Backtest failed: {e}")
-        import traceback
-        traceback.print_exc()
-        return 1
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description="SentinelRisk v1.0 backtest")
+    ap.add_argument("--ground-truth", default="backtesting/ground_truth_events.json")
+    ap.add_argument("--output", default="backtesting/reports")
+    ap.add_argument("--ablation", action="store_true", help="run weather_only / osint_only / oci_no_flow_suppression / full_v1")
+    ap.add_argument("--event-type-aware-gate", action="store_true")
+    ap.add_argument("-v", "--verbose", action="store_true")
+    args = ap.parse_args(argv)
+    logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING,
+                        format="%(asctime)s - %(name)s - %(levelname)s - %(message)s", stream=sys.stdout)
+
+    runner = BacktestRunner(ground_truth_path=args.ground_truth, event_type_aware_gate=args.event_type_aware_gate)
+    if args.ablation:
+        results = runner.run_ablation(output_dir=args.output)
+        print(f"{'configuration':<26}{'TP':>4}{'FN':>4}{'TN':>4}{'FP':>4}{'prec':>8}{'recall':>8}{'F1':>8}{'FPR':>8}")
+        for name, r in results.items():
+            m = r["metrics"]
+            print(f"{name:<26}{m['true_positives']:>4}{m['false_negatives']:>4}{m['true_negatives']:>4}"
+                  f"{m['false_positives']:>4}{m['precision']:>8.3f}{m['recall']:>8.3f}{m['f1_score']:>8.3f}"
+                  f"{m['false_positive_rate']:>8.3f}")
+        print(f"Wrote {args.output}/ablation_summary.md")
+    # always (re)write the full_v1 per-event reports
+    out = runner.run_backtest(output_dir=args.output)
+    m = out["metrics"]
+    print(f"full_v1: TP={m['true_positives']} FN={m['false_negatives']} TN={m['true_negatives']} "
+          f"FP={m['false_positives']} precision={m['precision']:.3f} recall={m['recall']:.3f} "
+          f"F1={m['f1_score']:.3f} FPR={m['false_positive_rate']:.3f}")
+    print(f"Wrote {args.output}/backtest_results.json, backtest_summary.md, backtest_per_event.csv")
+    return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())

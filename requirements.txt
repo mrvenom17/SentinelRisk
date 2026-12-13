@@ -1,32 +1,25 @@
-# SentinelGrid Requirements
-# Deterministic, explainable geo-intelligence system
+# SentinelRisk v1.0 (Python >= 3.9)
 
-# Core data processing
-pandas>=2.0.0
-numpy>=1.24.0
-
-# Spatial indexing
-h3>=3.7.0
-
-# Configuration
+# Core
+pandas>=2.0,<3
+numpy>=1.24
+pyarrow>=12.0
 pyyaml>=6.0
+h3>=4.0,<5
 
-# Statistical analysis
-scipy>=1.10.0
+# Data sources (NASA POWER, IMF PortWatch, GDELT, RSS; optional MarineSIa/AISStream gap-fill)
+requests>=2.31
+python-dateutil>=2.8
+feedparser>=6.0.10
+websocket-client>=1.6
+python-dotenv>=1.0
 
-# Data storage
-pyarrow>=12.0.0  # For parquet support
+# Dashboard API
+fastapi>=0.110
+pydantic>=2.0
+uvicorn>=0.24
+psycopg2-binary>=2.9
 
-# Required: For real data sources (Level-3)
-requests>=2.31.0  # For NASA POWER and GDELT API calls
-python-dateutil>=2.8.0  # For date parsing
-feedparser>=6.0.10  # For RSS feed ingestion
-python-dateutil>=2.8.0  # For robust RSS timestamp parsing
-websocket-client>=1.6.0  # For AISStream.io WebSocket connection
-python-dotenv>=1.0.0  # For loading .env file
-schedule>=1.2.0  # For scheduled task execution (optional, daemon uses threading)
-
-# Required: For Level-4 Operational Dashboard
-fastapi>=0.104.0  # REST API framework
-uvicorn>=0.24.0  # ASGI server
-psycopg2-binary>=2.9.0  # PostgreSQL adapter
+# Tests
+pytest>=7.4
+httpx>=0.25

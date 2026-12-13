@@ -1,59 +1,54 @@
-# SentinelGrid Backtesting Summary
+# SentinelRisk v1.0 Backtest Summary
 
-**Generated:** 2026-01-23 08:41:26
+Generated: 2026-12-13T20:18:05.224709Z  
+Configuration: `full_v1`  
+Replay window: confirmation_date -30d / +10d  
+Event-type-aware gate: False
 
----
+## Metrics (computed from real outcome counts)
 
-## Executive Summary
+| Metric | Value |
+|---|---|
+| Disruption events | 23 |
+| Negative controls | 2 |
+| TP / FN | 15 / 8 |
+| TN / FP | 0 / 2 |
+| Precision | 0.882 |
+| Recall | 0.652 |
+| F1 | 0.750 |
+| False positive rate | 1.000 (n=2 controls) |
+| Miss rate | 0.348 |
+| Escalated-day rate: events / controls | 15.4% / 24.4% |
+| Lead time (TP) mean / median / min / max | 13.1 / 14.0 / 0 / 25 days |
 
-- **Total Events Tested:** 25
-- **True Positives:** 7
-- **False Positives:** 0
-- **False Negatives:** 18
+## Per-event results
 
-### Performance Metrics
+| Node | Event type | Control | Confirmation | First escalation | Lead (d) | Escalated days | Data OK | OSINT days | Outcome |
+|---|---|---|---|---|---|---|---|---|---|
+| LAX-001 | CONGESTION |  | 2021-10-01 | 2021-09-24 | 7 | 7/41 | 100% | 0 | TRUE_POSITIVE |
+| LGB-001 | CONGESTION |  | 2021-10-01 | 2021-10-04 |  | 3/41 | 100% | 0 | FALSE_NEGATIVE |
+| SHA-001 | COVID_DISRUPTION |  | 2022-04-01 | 2022-03-17 | 15 | 8/41 | 100% | 0 | TRUE_POSITIVE |
+| NGB-001 | COVID_SHUTDOWN |  | 2021-08-13 | 2021-07-22 | 22 | 9/41 | 100% | 0 | TRUE_POSITIVE |
+| YAN-001 | COVID_CONGESTION |  | 2021-06-01 | 2021-05-20 | 12 | 14/41 | 100% | 3 | TRUE_POSITIVE |
+| SUE-001 | GROUNDING |  | 2021-03-23 | 2021-03-23 | 0 | 10/41 | 100% | 7 | TRUE_POSITIVE |
+| PAN-001 | DROUGHT_RESTRICTIONS |  | 2023-07-15 | — |  | 0/41 | 100% | 0 | FALSE_NEGATIVE |
+| PAN-001 | VESSEL_BACKLOG |  | 2023-08-15 | 2023-07-22 | 24 | 9/41 | 100% | 0 | TRUE_POSITIVE |
+| HOU-001 | HURRICANE_SHUTDOWN |  | 2017-08-26 | 2017-08-07 | 19 | 10/41 | 0% | 0 | TRUE_POSITIVE |
+| MSY-001 | HURRICANE_SHUTDOWN |  | 2021-08-30 | 2021-08-27 | 3 | 10/41 | 100% | 0 | TRUE_POSITIVE |
+| BOM-001 | MONSOON_FLOODING |  | 2021-07-24 | 2021-07-21 | 3 | 3/41 | 100% | 0 | TRUE_POSITIVE |
+| BNE-001 | FLOOD_CLOSURE |  | 2022-02-26 | 2022-02-04 | 22 | 13/41 | 100% | 0 | TRUE_POSITIVE |
+| FEL-001 | DOCKWORKER_STRIKE |  | 2022-08-21 | — |  | 0/41 | 100% | 0 | FALSE_NEGATIVE |
+| LIV-001 | STRIKE_DISRUPTION |  | 2022-09-19 | 2022-09-22 |  | 3/41 | 100% | 0 | FALSE_NEGATIVE |
+| HAM-001 | LABOR_SLOWDOWN |  | 2023-03-27 | 2023-03-13 | 14 | 12/41 | 100% | 0 | TRUE_POSITIVE |
+| ODS-001 | WAR_SHUTDOWN |  | 2022-02-24 | 2022-02-28 |  | 5/41 | 100% | 0 | FALSE_NEGATIVE |
+| MAR-001 | PORT_DESTRUCTION |  | 2022-03-01 | 2022-03-01 | 0 | 5/41 | 100% | 0 | TRUE_POSITIVE |
+| BEY-001 | EXPLOSION_SHUTDOWN |  | 2020-08-04 | 2020-08-05 |  | 8/41 | 100% | 0 | FALSE_NEGATIVE |
+| ADN-001 | CONFLICT_DISRUPTION |  | 2018-06-10 | — |  | 0/41 | 0% | 0 | FALSE_NEGATIVE |
+| SUD-001 | POLITICAL_UNREST |  | 2023-04-20 | 2023-04-01 | 19 | 5/41 | 100% | 0 | TRUE_POSITIVE |
+| STS-001 | EXPORT_CONGESTION |  | 2023-02-15 | 2023-02-03 | 12 | 8/41 | 100% | 0 | TRUE_POSITIVE |
+| PRG-001 | AGRICULTURAL_BACKLOG |  | 2023-03-10 | — |  | 0/41 | 100% | 0 | FALSE_NEGATIVE |
+| RBA-001 | COAL_BOTTLENECKS |  | 2022-10-15 | 2022-09-20 | 25 | 3/41 | 100% | 0 | TRUE_POSITIVE |
+| RTM-001 | NO_DISRUPTION | yes | 2022-03-31 | 2022-04-01 |  | 8/41 | 100% | 0 | FALSE_POSITIVE |
+| SIN-001 | NO_FAILURE | yes | 2023-03-31 | 2023-03-01 |  | 12/41 | 100% | 0 | FALSE_POSITIVE |
 
-- **Precision:** 1.000
-- **Recall:** 0.280
-- **F1-Score:** 0.438
-- **False Positive Rate:** 0.000
-- **Miss Rate:** 0.720
-
-### Lead Time Statistics
-
-- **Mean Lead Time:** 23.4 days
-- **Median Lead Time:** 28.0 days
-- **Min Lead Time:** 11 days
-- **Max Lead Time:** 30 days
-
----
-
-## Per-Event Results
-
-| Node ID | Event Type | First Watch | First Warning | First Critical | Lead Time | Outcome |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| LAX-001 | CONGESTION | N/A | N/A | N/A | N/A | FALSE_NEGATIVE |
-| LGB-001 | CONGESTION | N/A | 2021-09-01 | N/A | 30 | TRUE_POSITIVE |
-| SHA-001 | COVID_DISRUPTION | N/A | N/A | N/A | N/A | FALSE_NEGATIVE |
-| NGB-001 | COVID_SHUTDOWN | N/A | N/A | N/A | N/A | FALSE_NEGATIVE |
-| YAN-001 | COVID_CONGESTION | N/A | N/A | N/A | N/A | FALSE_NEGATIVE |
-| SUE-001 | GROUNDING | N/A | 2021-02-23 | N/A | 28 | TRUE_POSITIVE |
-| PAN-001 | DROUGHT_RESTRICTIONS | N/A | N/A | N/A | N/A | FALSE_NEGATIVE |
-| PAN-001 | VESSEL_BACKLOG | N/A | N/A | N/A | N/A | FALSE_NEGATIVE |
-| HOU-001 | HURRICANE_SHUTDOWN | N/A | N/A | N/A | N/A | FALSE_NEGATIVE |
-| MSY-001 | HURRICANE_SHUTDOWN | N/A | 2021-08-19 | N/A | 11 | TRUE_POSITIVE |
-| BOM-001 | MONSOON_FLOODING | N/A | N/A | N/A | N/A | FALSE_NEGATIVE |
-| BNE-001 | FLOOD_CLOSURE | N/A | N/A | N/A | N/A | FALSE_NEGATIVE |
-| FEL-001 | DOCKWORKER_STRIKE | N/A | N/A | N/A | N/A | FALSE_NEGATIVE |
-| LIV-001 | STRIKE_DISRUPTION | N/A | N/A | N/A | N/A | FALSE_NEGATIVE |
-| HAM-001 | LABOR_SLOWDOWN | N/A | 2023-02-25 | N/A | 30 | TRUE_POSITIVE |
-| ODS-001 | WAR_SHUTDOWN | N/A | N/A | N/A | N/A | FALSE_NEGATIVE |
-| MAR-001 | PORT_DESTRUCTION | N/A | N/A | N/A | N/A | FALSE_NEGATIVE |
-| BEY-001 | EXPLOSION_SHUTDOWN | N/A | 2020-07-05 | N/A | 30 | TRUE_POSITIVE |
-| ADN-001 | CONFLICT_DISRUPTION | N/A | N/A | N/A | N/A | FALSE_NEGATIVE |
-| SUD-001 | POLITICAL_UNREST | N/A | N/A | N/A | N/A | FALSE_NEGATIVE |
-| STS-001 | EXPORT_CONGESTION | N/A | 2023-01-26 | N/A | 20 | TRUE_POSITIVE |
-| PRG-001 | AGRICULTURAL_BACKLOG | N/A | N/A | N/A | N/A | FALSE_NEGATIVE |
-| RBA-001 | COAL_BOTTLENECKS | N/A | N/A | N/A | N/A | FALSE_NEGATIVE |
-| RTM-001 | NO_DISRUPTION | N/A | N/A | N/A | N/A | FALSE_NEGATIVE |
-| SIN-001 | NO_FAILURE | N/A | 2023-03-16 | N/A | 15 | TRUE_POSITIVE |
+Notes: a disruption counts as TP if the node escalated to WATCH or higher on any day from T-30 up to the confirmation date; a negative control counts as FP if it escalated on any day of its window. With few controls, the false positive rate is a coarse estimate; `escalated_days` shows how often each node is non-NORMAL.

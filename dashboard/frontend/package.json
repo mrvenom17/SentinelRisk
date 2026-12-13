@@ -1,6 +1,6 @@
 {
-  "name": "sentinelgrid-dashboard",
-  "version": "4.0.0",
+  "name": "sentinelrisk-dashboard",
+  "version": "1.0.0",
   "private": true,
   "dependencies": {
     "leaflet": "^1.9.4",

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-SentinelGrid Dashboard Runner
+SentinelRisk v1.0 Dashboard Runner
 Runs both backend (FastAPI) and frontend (React) servers simultaneously.
 
 Usage:
@@ -118,13 +118,8 @@ class DashboardRunner:
         
         try:
             import psycopg2
-            conn = psycopg2.connect(
-                host=os.getenv("DB_HOST", "localhost"),
-                port=os.getenv("DB_PORT", "5432"),
-                database=os.getenv("DB_NAME", "sentinelgrid"),
-                user=os.getenv("DB_USER", "postgres"),
-                password=os.getenv("DB_PASSWORD", "")
-            )
+            from dashboard.db import get_connection
+            conn = get_connection()
             conn.close()
             print(f"{Colors.FRONTEND}✓ Database connection successful{Colors.RESET}")
             return True
@@ -155,18 +150,13 @@ class DashboardRunner:
         
         # Set environment variables if not already set
         env = os.environ.copy()
-        env.setdefault("DB_HOST", "localhost")
-        env.setdefault("DB_PORT", "5432")
-        env.setdefault("DB_NAME", "sentinelgrid")
-        env.setdefault("DB_USER", "postgres")
-        env.setdefault("DB_PASSWORD", "")
         
         try:
             self.backend_process = subprocess.Popen(
-                [sys.executable, "-m", "uvicorn", "api:app", 
+                [sys.executable, "-m", "uvicorn", "dashboard.api:app", 
                  "--host", "0.0.0.0", "--port", str(self.backend_port),
                  "--reload"],
-                cwd=self.dashboard_dir,
+                cwd=self.project_root,
                 env=env,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
@@ -351,7 +341,7 @@ class DashboardRunner:
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Run SentinelGrid Dashboard (Backend + Frontend)",
+        description="Run SentinelRisk v1.0 Dashboard (Backend + Frontend)",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:

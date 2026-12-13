@@ -1,164 +1,78 @@
 """
-Risk Flagging Module
+Risk flags from signal convergence (consumes the WIDE anomaly frame).
 
-Purpose: Identify H3 cells with risk flags based on anomaly convergence.
-Logic: If >= min_signals show anomalies within lookback_days → flag risk.
-No weighting, no ML - pure rule-based.
+For each signal m with column <m>_adverse_z:
+  window_max_m(t) = max adverse_z over the trailing `lookback_days` days (inclusive)
+  m is anomalous at t if window_max_m(t) >= weak; strong if >= strong.
+anomalous_signal_count = number of anomalous signals
+risk_flag = anomalous_signal_count >= risk_logic.min_signals
+            (AND regime_shift, if risk_logic.require_regime_shift)
+
+signal_details: [{signal, category, zscore (signed z at the window max), adverse_z, anomaly_level, timestamp}]
+Output contract "risk_flags".
 """
 
+from __future__ import annotations
+
+from typing import Optional
+
 import pandas as pd
-import numpy as np
-from typing import Dict, List, Optional
-import yaml
-from datetime import datetime, timedelta
+
+from pipeline.config import load_config
+from pipeline.contracts import SchemaError, validate
 
 
 class RiskFlagger:
-    """
-    Flags regions at risk based on anomaly signal convergence.
-    Uses explicit thresholds and lookback windows - no learned parameters.
-    """
-    
-    def __init__(self, config_path: str = "config/settings.yaml"):
-        """Initialize with risk logic configuration."""
-        with open(config_path, 'r') as f:
-            self.config = yaml.safe_load(f)
-        
-        risk_config = self.config['risk_logic']
-        self.min_signals = risk_config['min_signals']
-        self.lookback_days = risk_config['lookback_days']
-        self.require_regime_shift = risk_config.get('require_regime_shift', False)
-        
-        self.thresholds = self.config['anomaly_thresholds']['zscore']
-    
-    def flag_risks(self, anomaly_scores_df: pd.DataFrame,
-                   drift_df: Optional[pd.DataFrame] = None,
-                   h3_col: str = 'h3_cell',
-                   timestamp_col: str = 'timestamp',
-                   metric_cols: Optional[List[str]] = None) -> pd.DataFrame:
-        """
-        Flag regions at risk based on anomaly convergence.
-        
-        Args:
-            anomaly_scores_df: DataFrame with anomaly scores from anomaly_scores.py
-            drift_df: Optional DataFrame with drift/regime shift flags
-            h3_col: Name of H3 cell column
-            timestamp_col: Name of timestamp column
-            metric_cols: List of metric columns to consider
-        
-        Returns:
-            DataFrame with risk flags and contributing signals
-        """
-        if metric_cols is None:
-            # Auto-detect metric columns from zscore columns
-            metric_cols = [col.replace('_zscore', '') for col in anomaly_scores_df.columns 
-                          if col.endswith('_zscore')]
-        
-        risk_rows = []
-        
-        # Group by H3 cell
-        for h3_cell in anomaly_scores_df[h3_col].unique():
-            cell_data = anomaly_scores_df[anomaly_scores_df[h3_col] == h3_cell].copy()
-            cell_data = cell_data.sort_values(timestamp_col)
-            
-            # Check each timestamp
-            for idx, row in cell_data.iterrows():
-                timestamp = row[timestamp_col]
-                lookback_start = timestamp - timedelta(days=self.lookback_days)
-                
-                # Get data within lookback window
-                window_data = cell_data[
-                    (cell_data[timestamp_col] >= lookback_start) &
-                    (cell_data[timestamp_col] <= timestamp)
-                ]
-                
-                # Count anomalous signals
-                anomalous_signals = []
-                signal_details = []
-                
-                for metric in metric_cols:
-                    zscore_col = f'{metric}_zscore'
-                    anomaly_col = f'{metric}_anomaly'
-                    
-                    if zscore_col not in window_data.columns:
-                        continue
-                    
-                    # Check if any point in window has anomaly
-                    window_zscores = window_data[zscore_col].dropna()
-                    if len(window_zscores) > 0:
-                        max_abs_z = window_zscores.abs().max()
-                        
-                        if max_abs_z >= self.thresholds['weak']:
-                            anomalous_signals.append(metric)
-                            
-                            # Get details of strongest anomaly in window
-                            strongest_idx = window_zscores.abs().idxmax()
-                            strongest_row = window_data.loc[strongest_idx]
-                            
-                            signal_details.append({
-                                'signal': metric,
-                                'zscore': strongest_row[zscore_col],
-                                'anomaly_level': strongest_row.get(anomaly_col, 'unknown'),
-                                'timestamp': strongest_row[timestamp_col]
-                            })
-                
-                # Check if minimum signals threshold met
-                has_risk = len(anomalous_signals) >= self.min_signals
-                
-                # Check regime shift requirement if enabled
-                if has_risk and self.require_regime_shift and drift_df is not None:
-                    cell_drift = drift_df[
-                        (drift_df[h3_col] == h3_cell) &
-                        (drift_df[timestamp_col] == timestamp)
-                    ]
-                    if len(cell_drift) > 0:
-                        has_regime_shift = cell_drift['regime_shift'].iloc[0]
-                        has_risk = has_risk and has_regime_shift
-                
-                risk_row = {
-                    h3_col: h3_cell,
-                    timestamp_col: timestamp,
-                    'risk_flag': has_risk,
-                    'anomalous_signal_count': len(anomalous_signals),
-                    'anomalous_signals': anomalous_signals,
-                    'signal_details': signal_details
-                }
-                
-                risk_rows.append(risk_row)
-        
-        return pd.DataFrame(risk_rows)
-    
-    def get_flagged_regions(self, risk_flags_df: pd.DataFrame,
-                           h3_col: str = 'h3_cell',
-                           timestamp_col: str = 'timestamp') -> pd.DataFrame:
-        """
-        Get only regions that are currently flagged.
-        
-        Returns DataFrame filtered to risk_flag == True.
-        """
-        flagged = risk_flags_df[risk_flags_df['risk_flag'] == True].copy()
-        return flagged.sort_values([timestamp_col, h3_col])
+    def __init__(self, config_path: Optional[str] = None):
+        cfg = load_config(config_path)
+        r = cfg["risk_logic"]
+        self.min_signals = int(r["min_signals"])
+        self.lookback_days = int(r["lookback_days"])
+        self.require_regime_shift = bool(r.get("require_regime_shift", False))
+        self.weak = float(cfg["anomaly_thresholds"]["zscore"]["weak"])
+        self.strong = float(cfg["anomaly_thresholds"]["zscore"]["strong"])
+        self.signals = cfg.get("signals", {})
 
-
-if __name__ == "__main__":
-    # Example usage
-    flagger = RiskFlagger()
-    
-    # Create sample anomaly scores
-    dates = pd.date_range('2024-01-01', periods=20, freq='6H')
-    anomaly_scores = pd.DataFrame({
-        'h3_cell': ['a'] * 20,
-        'timestamp': dates,
-        'temp_anomaly_zscore': np.concatenate([np.random.normal(0, 1, 15), np.random.normal(3, 1, 5)]),
-        'rain_anomaly_zscore': np.concatenate([np.random.normal(0, 1, 15), np.random.normal(2.5, 1, 5)]),
-        'temp_anomaly_anomaly': ['normal'] * 15 + ['strong'] * 5,
-        'rain_anomaly_anomaly': ['normal'] * 15 + ['strong'] * 5
-    })
-    
-    risk_flags = flagger.flag_risks(anomaly_scores, metric_cols=['temp_anomaly', 'rain_anomaly'])
-    print("Risk flags:")
-    print(risk_flags[risk_flags['risk_flag'] == True])
-    
-    flagged = flagger.get_flagged_regions(risk_flags)
-    print(f"\nFlagged regions: {len(flagged)}")
-
+    def flag_risks(self, anomalies: pd.DataFrame, regime: Optional[pd.DataFrame] = None) -> pd.DataFrame:
+        validate(anomalies, "anomalies")
+        metrics = [m for m in self.signals if f"{m}_adverse_z" in anomalies.columns]
+        if self.signals and not metrics and len(anomalies):
+            raise SchemaError("[risk_flags] anomaly frame has no <metric>_adverse_z columns (long/wide mismatch?)")
+        df = anomalies.sort_values(["node_id", "timestamp"]).reset_index(drop=True)
+        node = df["node_id"].to_numpy()
+        ts = df["timestamp"].to_numpy()
+        adv = {m: df[f"{m}_adverse_z"].to_numpy(dtype=float) for m in metrics}
+        z = {m: df[f"{m}_zscore"].to_numpy(dtype=float) for m in metrics}
+        details, names, counts, strongs = [], [], [], []
+        for i in range(len(df)):
+            # trailing window: same node, within lookback_days calendar days (inclusive)
+            lo = i
+            while lo > 0 and node[lo - 1] == node[i] and (ts[i] - ts[lo - 1]) < pd.Timedelta(days=self.lookback_days):
+                lo -= 1
+            d = []
+            for m in metrics:
+                w = adv[m][lo:i + 1]
+                if not (w >= self.weak).any():  # NaN compares False
+                    continue
+                k = lo + int(pd.Series(w).idxmax())
+                v = adv[m][k]
+                d.append({"signal": m, "category": self.signals[m].get("category"),
+                          "zscore": float(z[m][k]), "adverse_z": float(v),
+                          "anomaly_level": "strong" if v >= self.strong else "weak",
+                          "timestamp": pd.Timestamp(ts[k]).isoformat()})
+            details.append(d)
+            names.append([x["signal"] for x in d])
+            counts.append(len(d))
+            strongs.append(sum(x["anomaly_level"] == "strong" for x in d))
+        out = df[["node_id", "timestamp"]].copy()
+        out["anomalous_signal_count"] = counts
+        out["strong_signal_count"] = strongs
+        out["anomalous_signals"] = names
+        out["signal_details"] = details
+        flag = out["anomalous_signal_count"] >= self.min_signals
+        if self.require_regime_shift and regime is not None:
+            rs = out[["node_id", "timestamp"]].merge(regime[["node_id", "timestamp", "regime_shift"]],
+                                                    on=["node_id", "timestamp"], how="left")["regime_shift"]
+            flag &= rs.fillna(False).astype(bool).to_numpy()
+        out["risk_flag"] = flag.astype(bool)
+        return validate(out, "risk_flags")

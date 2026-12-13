@@ -1,6 +1,8 @@
-# SentinelGrid Automatic Scheduler
+# SentinelRisk v1.0 Scheduler
 
-The SentinelGrid scheduler daemon automatically updates all nodes every 6 hours with the latest operational intelligence data.
+The scheduler daemon runs the live pipeline (`main.SentinelGrid` → `pipeline/core.py`) for all 32 watchlist nodes every 6 hours and syncs briefs plus the latest per-node snapshot to the dashboard database.
+
+With Docker: `docker compose --profile scheduler up`.
 
 ## Quick Start
 
@@ -32,20 +34,18 @@ kill <PID>
 
 1. **Initial Update**: Runs immediately when started (unless `--no-initial` flag is used)
 2. **Scheduled Updates**: Runs every 6 hours (configurable via `--interval`)
-3. **Data Range**: Fetches last 7 days of data up to current time (ensures latest data)
+3. **Data Range**: Evaluates the last `pipeline.live_window_days` (7) days; baselines use the 730 days before that window. NASA POWER and IMF PortWatch publish with a lag of a few days to ~1 week, so the newest days are typically `PARTIAL`/`MISSING` (shown as such, never estimated).
 4. **All Nodes**: Updates all 32 watchlist nodes automatically
 5. **Error Handling**: Continues running even if individual updates fail
 
 ## Logs
 
 - **Scheduler logs**: `logs/scheduler_daemon.log`
-- **Pipeline logs**: `pipeline_run.log`
 - **PID file**: `logs/scheduler_daemon.pid`
 
 View logs in real-time:
 ```bash
 tail -f logs/scheduler_daemon.log
-tail -f pipeline_run.log
 ```
 
 ## Configuration
@@ -78,7 +78,7 @@ Create `/etc/systemd/system/sentinelgrid-scheduler.service`:
 
 ```ini
 [Unit]
-Description=SentinelGrid Scheduler Daemon
+Description=SentinelRisk v1.0 Scheduler Daemon
 After=network.target
 
 [Service]
@@ -142,8 +142,8 @@ Every 6 hours, the scheduler:
 
 1. **Fetches Latest Data**:
    - Weather data (NASA POWER) - last 7 days
-   - AIS data (MarineSIa primary, AISStream fallback) - latest available
-   - OSINT data (GDELT + RSS feeds) - latest articles
+   - Port activity: IMF PortWatch daily port calls/transits (MarineSIa/AISStream gap-fill for the last 3 days only if API keys are set)
+   - OSINT: GDELT DOC API + RSS feeds, attributed to nodes by alias/country matching
    - Port closure notices - latest incidents
 
 2. **Processes All Nodes**:
@@ -184,7 +184,7 @@ tail -50 logs/scheduler_daemon.log
 
 ### Updates Failing
 
-1. Check pipeline logs: `tail -100 pipeline_run.log`
+1. Check pipeline logs: `tail -100 logs/scheduler_daemon.log`
 2. Verify API keys in `.env` file
 3. Check network connectivity
 4. Verify database connection (if using PostgreSQL)

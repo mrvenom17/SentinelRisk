@@ -14,6 +14,7 @@ export default function Settings({ isOpen, onClose }) {
   const [saving, setSaving] = useState(false);
   const [activeSection, setActiveSection] = useState('decision');
   const [errors, setErrors] = useState({});
+  const [adminKey, setAdminKey] = useState(() => sessionStorage.getItem('sentinelrisk_admin_key') || '');
 
   useEffect(() => {
     if (isOpen) {
@@ -27,8 +28,7 @@ export default function Settings({ isOpen, onClose }) {
       const data = await getSettings();
       setSettings(data);
     } catch (error) {
-      console.error('Failed to load settings:', error);
-      alert('Failed to load settings');
+      alert(`Failed to load settings: ${error.message}`);
     } finally {
       setLoading(false);
     }
@@ -36,7 +36,7 @@ export default function Settings({ isOpen, onClose }) {
 
   const handleChange = (path, value) => {
     const keys = path.split('.');
-    const newSettings = { ...settings };
+    const newSettings = JSON.parse(JSON.stringify(settings)); // deep copy: never mutate state
     let current = newSettings;
     
     for (let i = 0; i < keys.length - 1; i++) {
@@ -75,6 +75,13 @@ export default function Settings({ isOpen, onClose }) {
       }
     }
     
+    // OCI weights must sum to 1.0 (server enforces the same rule)
+    const w = settings.oci?.default_weights || {};
+    const total = Object.values(w).reduce((a, b) => a + Number(b || 0), 0);
+    if (Math.abs(total - 1) > 1e-6) {
+      newErrors['oci.default_weights.weather_weight'] = `OCI weights must sum to 1.0 (currently ${total.toFixed(3)})`;
+    }
+
     // Validate anomaly thresholds
     if (settings.anomaly_thresholds?.zscore) {
       const { weak, strong } = settings.anomaly_thresholds.zscore;
@@ -91,12 +98,12 @@ export default function Settings({ isOpen, onClose }) {
     
     setSaving(true);
     try {
-      await updateSettings(settings);
+      sessionStorage.setItem('sentinelrisk_admin_key', adminKey);
+      await updateSettings(settings, adminKey);
       alert('Settings saved successfully');
       onClose();
     } catch (error) {
-      console.error('Failed to save settings:', error);
-      alert('Failed to save settings');
+      alert(`Failed to save settings: ${error.message}`);
     } finally {
       setSaving(false);
     }
@@ -236,7 +243,6 @@ export default function Settings({ isOpen, onClose }) {
                 {renderNumberInput('decision.oci_normal', 'OCI Normal Threshold', 0, 1, 0.01)}
                 {renderNumberInput('decision.oci_watch', 'OCI Watch Threshold', 0, 1, 0.01)}
                 {renderNumberInput('decision.oci_warning', 'OCI Warning Threshold', 0, 1, 0.01)}
-                {renderNumberInput('decision.anomaly_weak_threshold', 'Weak Anomaly Z-Score', 0, 10, 0.1)}
                 {renderNumberInput('decision.anomaly_strong_threshold', 'Strong Anomaly Z-Score', 0, 10, 0.1)}
                 {renderNumberInput('decision.min_signals_watch', 'Min Signals for WATCH', 0, 20, 1)}
                 {renderNumberInput('decision.min_signals_warning', 'Min Signals for WARNING', 0, 20, 1)}
@@ -260,13 +266,6 @@ export default function Settings({ isOpen, onClose }) {
                 <h4>Calibration</h4>
                 {renderBooleanInput('oci.calibration.enabled', 'Enable Calibration')}
                 <select 
-                  value={settings.oci?.calibration?.method || 'grid_search'}
-                  onChange={(e) => handleChange('oci.calibration.method', e.target.value)}
-                >
-                  <option value="grid_search">Grid Search</option>
-                  <option value="random_search">Random Search</option>
-                </select>
-                <select 
                   value={settings.oci?.calibration?.optimization_target || 'f1_score'}
                   onChange={(e) => handleChange('oci.calibration.optimization_target', e.target.value)}
                 >
@@ -274,7 +273,9 @@ export default function Settings({ isOpen, onClose }) {
                   <option value="recall">Recall</option>
                   <option value="precision">Precision</option>
                 </select>
-                {renderNumberInput('oci.calibration.validation_split', 'Validation Split', 0, 1, 0.01)}
+                {renderNumberInput('oci.calibration.n_iterations', 'Random-search candidates', 1, 5000, 1)}
+                {renderNumberInput('oci.calibration.validation_every_nth', 'Hold out every Nth event', 2, 20, 1)}
+                {renderNumberInput('oci.flow_suppression', 'Healthy-flow suppression', 0, 0.5, 0.01)}
               </div>
             )}
 
@@ -316,7 +317,6 @@ export default function Settings({ isOpen, onClose }) {
               <div className="settings-section">
                 <h3>Temporal Windows (days)</h3>
                 {renderNumberInput('time_windows.short', 'Short Window', 1, 30, 1)}
-                {renderNumberInput('time_windows.medium', 'Medium Window', 1, 90, 1)}
                 {renderNumberInput('time_windows.long', 'Long Window', 1, 365, 1)}
               </div>
             )}
@@ -324,7 +324,8 @@ export default function Settings({ isOpen, onClose }) {
             {activeSection === 'baseline' && (
               <div className="settings-section">
                 <h3>Baseline Configuration</h3>
-                {renderNumberInput('baseline.lookback_years', 'Lookback Years', 1, 10, 1)}
+                {renderNumberInput('pipeline.history_days', 'Baseline history (days, before window)', 60, 2000, 1)}
+                {renderNumberInput('baseline.seasonal_min_samples', 'Min Samples per Month', 1, 100, 1)}
                 {renderBooleanInput('baseline.seasonal_adjustment', 'Seasonal Adjustment')}
                 {renderNumberInput('baseline.min_samples', 'Min Samples', 1, 1000, 1)}
               </div>
@@ -340,6 +341,13 @@ export default function Settings({ isOpen, onClose }) {
         </div>
 
         <div className="settings-footer">
+          <input
+            type="password"
+            placeholder="Admin API key (X-Admin-API-Key)"
+            value={adminKey}
+            onChange={(e) => setAdminKey(e.target.value)}
+            aria-label="Admin API key"
+          />
           <button className="cancel-button" onClick={onClose}>Cancel</button>
           <button className="save-button" onClick={validateAndSave} disabled={saving}>
             {saving ? 'Saving...' : 'Save Settings'}

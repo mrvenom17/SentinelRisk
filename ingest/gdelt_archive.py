@@ -10,6 +10,8 @@ Usage:
 This is a one-time job that should be run before backtesting.
 """
 
+from __future__ import annotations
+
 import pandas as pd
 import requests
 import logging
@@ -206,30 +208,33 @@ class GDELTArchiveFetcher:
                 logger.warning(f"No articles found for year {year}")
 
 
-# Reader class remains unchanged
+_YEAR_CACHE = {}
+
+
+def _read_year(path: Path) -> pd.DataFrame:
+    """Read (and memoise) one archive year; keyed on path + mtime."""
+    key = (str(path), path.stat().st_mtime)
+    if key not in _YEAR_CACHE:
+        df = pd.read_parquet(path)
+        df["timestamp"] = pd.to_datetime(df["timestamp"])
+        _YEAR_CACHE[key] = df
+    return _YEAR_CACHE[key]
+
+
 class GDELTArchiveReader:
     def __init__(self, archive_dir: str = "data/gdelt_archive"):
         self.archive_dir = Path(archive_dir)
-    
-    def query(self, start_date: datetime, end_date: datetime, port_keywords: Optional[list] = None) -> pd.DataFrame:
-        if not self.archive_dir.exists():
-            return pd.DataFrame(columns=["timestamp", "title", "url", "source", "domain", "seendate"])
-        
-        all_articles = []
-        for year in range(start_date.year, end_date.year + 1):
-            year_file = self.archive_dir / f"{year}.parquet"
-            if year_file.exists():
-                try:
-                    df = pd.read_parquet(year_file)
-                    df['timestamp'] = pd.to_datetime(df['timestamp'])
-                    mask = (df['timestamp'] >= start_date) & (df['timestamp'] <= end_date)
-                    if not df[mask].empty:
-                        all_articles.append(df[mask])
-                except Exception: continue
-        
-        if all_articles:
-            return pd.concat(all_articles, ignore_index=True)
-        return pd.DataFrame(columns=["timestamp", "title", "url", "source", "domain", "seendate"])
+
+    def query(self, start_date: datetime, end_date: datetime) -> pd.DataFrame:
+        cols = ["timestamp", "title", "url", "source", "domain", "seendate"]
+        parts = []
+        for year in range(pd.Timestamp(start_date).year, pd.Timestamp(end_date).year + 1):
+            f = self.archive_dir / f"{year}.parquet"
+            if f.exists():
+                df = _read_year(f)
+                parts.append(df[(df["timestamp"] >= pd.Timestamp(start_date)) &
+                                (df["timestamp"] <= pd.Timestamp(end_date) + pd.Timedelta(days=1))])
+        return pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=cols)
 
 
 if __name__ == "__main__":

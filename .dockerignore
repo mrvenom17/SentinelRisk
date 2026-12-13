@@ -1,0 +1,10 @@
+.git
+**/node_modules
+dashboard/frontend/build
+data/cache/nasa_power
+data/cache/portwatch
+logs
+*.log
+.env
+.pytest_cache
+__pycache__

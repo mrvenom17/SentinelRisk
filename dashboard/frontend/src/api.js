@@ -1,7 +1,7 @@
 /**
  * API Client for SentinelGrid Dashboard
  * 
- * REST API client for operational dashboard endpoints.
+ * REST API client for the SentinelRisk v1.0 API.
  */
 
 // API base URL - process.env is only available at build time in React
@@ -21,8 +21,9 @@ async function apiCall(endpoint, options = {}) {
   });
 
   if (!response.ok) {
-    const error = await response.json().catch(() => ({ detail: 'Unknown error' }));
-    throw new Error(error.detail || `HTTP ${response.status}`);
+    const error = await response.json().catch(() => ({ detail: `HTTP ${response.status}` }));
+    const detail = typeof error.detail === 'string' ? error.detail : JSON.stringify(error.detail);
+    throw new Error(detail || `HTTP ${response.status}`);
   }
 
   return response.json();
@@ -101,9 +102,10 @@ export async function getSettings() {
   return apiCall('/settings');
 }
 
-export async function updateSettings(settings) {
+export async function updateSettings(settings, adminKey) {
   return apiCall('/settings', {
     method: 'PUT',
+    headers: adminKey ? { 'X-Admin-API-Key': adminKey } : {},
     body: JSON.stringify(settings)
   });
 }

@@ -1,5 +1,5 @@
 /**
- * ChangeFeed Component - Level-4 Operational Dashboard
+ * ChangeFeed - SentinelRisk v1.0
  * 
  * Chronological list of:
  * - Posture upgrades (worsening)
@@ -36,7 +36,7 @@ export default function ChangeFeed({ onNodeClick, hours = 24 }) {
         const data = await getChangeFeed(hours);
         setChanges(data);
       } catch (error) {
-        console.error('Failed to load change feed:', error);
+        setChanges([]);
       } finally {
         setLoading(false);
       }
@@ -109,8 +109,8 @@ export default function ChangeFeed({ onNodeClick, hours = 24 }) {
                 )}
               </div>
               <div className="feed-message">{change.message}</div>
-              {change.oci !== undefined && (
-                <div className="feed-oci">OCI: {change.oci.toFixed(3)}</div>
+              {change.oci != null && (
+                <div className="feed-oci">OCI: {Number(change.oci).toFixed(3)}</div>
               )}
             </div>
             

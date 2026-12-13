@@ -1,0 +1,49 @@
+# SentinelRisk v1.0: PostgreSQL + FastAPI backend + React dashboard (+ optional scheduler)
+#   cp .env.example .env && docker compose up --build
+#   dashboard: http://localhost:3000   API docs: http://localhost:8000/docs
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: sentinel
+      POSTGRES_PASSWORD: sentinel
+      POSTGRES_DB: sentinelgrid
+    volumes: [pgdata:/var/lib/postgresql/data]
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sentinel -d sentinelgrid"]
+      interval: 5s
+      retries: 20
+
+  backend:
+    build: .
+    env_file: [.env]
+    environment:
+      DATABASE_URL: postgresql://sentinel:sentinel@db:5432/sentinelgrid
+    depends_on:
+      db: {condition: service_healthy}
+    ports: ["8000:8000"]
+    volumes: [cache:/app/data/cache]
+
+  scheduler:
+    build: .
+    env_file: [.env]
+    environment:
+      DATABASE_URL: postgresql://sentinel:sentinel@db:5432/sentinelgrid
+    depends_on:
+      backend: {condition: service_started}
+    command: ["python", "scripts/scheduler_daemon.py", "--interval", "6"]
+    volumes: [cache:/app/data/cache]
+    profiles: [scheduler]   # docker compose --profile scheduler up
+
+  frontend:
+    build:
+      context: dashboard/frontend
+      args:
+        REACT_APP_API_BASE: http://localhost:8000/api/v1
+    depends_on: [backend]
+    ports: ["3000:80"]
+
+volumes:
+  pgdata:
+  cache:

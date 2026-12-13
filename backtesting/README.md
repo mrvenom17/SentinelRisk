@@ -1,216 +1,47 @@
-# SentinelGrid Backtesting Engine
+# SentinelRisk v1.0 backtesting
 
-## Purpose
-
-The backtesting engine evaluates historical performance of the Level-4 SentinelGrid system **without changing any live logic**. It replays the existing pipeline (ingestion → features → OCI → posture → decision → explanation) on historical periods and compares results against known disruption events.
-
-## Key Constraints
-
-- **NO tuning** of thresholds during backtest
-- **NO retraining** of models
-- **NO optimization** for metrics
-- Backtesting is **read-only** with respect to system logic
-- Metrics computed on **decisions/postures**, not raw anomalies or OCI
-
-## Usage
-
-### Step 1: Pre-Ingest GDELT Archive (One-Time Setup)
-
-Before running backtests, pre-fetch GDELT historical data:
+The backtester replays historical windows through the **same** pipeline as live
+operation (`pipeline/core.py`, `mode="backtest"`); `runner.py` contains no copy of
+feature, gating, OCI or posture logic.
 
 ```bash
-python scripts/fetch_gdelt_archive.py --years 15
+python run_backtest.py              # full_v1 -> reports/backtest_{results.json,summary.md,per_event.csv}
+python run_backtest.py --ablation   # + reports/ablation_summary.md / ablation_results.json
+python -m calibration.oci_weights   # OCI weight search, train/validation split -> data/calibration/oci_weights.json
+python final_level_evaluation.py    # replay of validated_incidents.csv -> reports/final_level_evaluation.md
+python backtesting/generate_case_study.py --node SUE-001   # markdown case study from backtest_results.json
 ```
 
-This will:
-- Fetch GDELT articles for the last 15 years
-- Save to `data/gdelt_archive/` as parquet files (one per year)
-- Enable deterministic backtesting without API rate limits
+## Ground truth (`ground_truth_events.json`)
+25 windows: 23 documented disruptions and 2 negative controls
+(`event_type` in `NO_DISRUPTION`, `NO_FAILURE`). Each window is
+`confirmation_date - 30 d` … `confirmation_date + 10 d` for that node only.
 
-**Note**: This is a one-time job that may take several hours. The archive enables deterministic backtesting.
+## Scoring (`metrics.py`)
+| Window type | Outcome |
+|---|---|
+| disruption, escalated to WATCH+ on or before `confirmation_date` | TRUE_POSITIVE (lead = confirmation − earliest escalation) |
+| disruption, no escalation by `confirmation_date` | FALSE_NEGATIVE |
+| control, NORMAL for the entire window | TRUE_NEGATIVE |
+| control, any escalation in the window | FALSE_POSITIVE |
 
-### Step 2: Run Backtest
+Precision, recall, F1, false-positive rate and miss rate are computed from these
+counts. The report also gives the **escalated-day rate** for event windows vs control
+windows: if the two are similar, window-level recall mostly reflects how often the
+system escalates at all rather than event-specific skill.
 
-```bash
-python run_backtest.py
-```
+## Data used in replay
+- Weather: NASA POWER daily point data (cached per node-year in `data/cache/nasa_power/`).
+- Telemetry: IMF PortWatch daily port calls / chokepoint transits from 2019-01-01
+  (cached per port-year in `data/cache/portwatch/`). Earlier windows (HOU-001 2017,
+  ADN-001 2018) have no telemetry and are scored on weather/OSINT only.
+- OSINT: `data/gdelt_archive/<year>.parquet` and `data/rss_archive/<year>.parquet`,
+  attributed to nodes by alias/country matching. The RSS archive only covers
+  2025-2026 (RSS feeds expose recent items only), so historical windows use GDELT only.
+- Baselines: the 730 days strictly before each window start (no look-ahead).
 
-This will:
-1. Load ground truth events from `backtesting/ground_truth_events.json`
-2. Replay SentinelGrid pipeline for each event (T-30 to T+10 days)
-3. Use local GDELT archive (no API calls, deterministic results)
-4. Compute metrics (precision, recall, F1, lead time)
-5. Generate reports in `backtesting/reports/`
-
-### Programmatic Usage
-
-```python
-from backtesting.runner import BacktestRunner
-
-runner = BacktestRunner(
-    config_path="config/settings.yaml",
-    ground_truth_path="backtesting/ground_truth_events.json"
-)
-
-results = runner.run_backtest(output_dir="backtesting/reports")
-```
-
-## Ground Truth Events
-
-Ground truth events are defined in `backtesting/ground_truth_events.json`:
-
-```json
-[
-  {
-    "node_id": "PORT_LA",
-    "event_type": "CONGESTION",
-    "start_date": "2021-09-15",
-    "confirmation_date": "2021-09-28",
-    "end_date": "2021-10-20"
-  }
-]
-```
-
-Fields:
-- `node_id`: Port/node identifier (must match watchlist)
-- `event_type`: Type of disruption (e.g., "CONGESTION", "PORT_DISRUPTION")
-- `start_date`: Earliest credible onset (YYYY-MM-DD)
-- `confirmation_date`: When disruption was publicly acknowledged (YYYY-MM-DD)
-- `end_date`: Resolution date (YYYY-MM-DD, optional)
-
-## Backtest Logic
-
-For each ground-truth event:
-
-1. **Replay Window**: T-30 days → T+10 days (relative to confirmation_date)
-2. **Record Escalations**:
-   - First escalation to WATCH
-   - First escalation to WARNING
-   - First escalation to CRITICAL
-3. **Classify Outcome**:
-   - **True Positive**: System escalated ≥ WATCH before confirmation_date
-   - **False Negative**: No escalation before confirmation_date
-   - **False Positive**: Escalation with no ground-truth event (computed at aggregate level)
-
-## Lead Time Calculation
-
-For true positives:
-
-```
-lead_time_days = confirmation_date - first_escalation_date
-```
-
-The engine reports:
-- Mean lead time
-- Median lead time
-- Distribution (min / max)
-
-## Metrics
-
-The engine computes:
-
-- **Precision**: TP / (TP + FP)
-- **Recall**: TP / (TP + FN)
-- **F1-Score**: 2 * (precision * recall) / (precision + recall)
-- **False Positive Rate**: FP / (FP + TN)
-- **Miss Rate**: FN / (TP + FN)
-- **Lead Time Statistics**: Mean, median, min, max
-
-## Outputs
-
-The engine generates three reports:
-
-1. **backtest_results.json**: Complete results in JSON format
-2. **backtest_summary.md**: Human-readable Markdown summary
-3. **backtest_per_event.csv**: Per-event results with columns:
-   - node_id
-   - event_type
-   - first_watch_date
-   - first_warning_date
-   - first_critical_date
-   - confirmation_date
-   - lead_time_days
-   - outcome
-
-## Data Sources
-
-The backtester uses the same historical data sources as the live system:
-
-- **Weather**: NASA POWER (historical weather data)
-- **OSINT**: 
-  - **GDELT**: Historical disruption events from **local archive** (`data/gdelt_archive/`) for backtesting
-    - Pre-ingested via `scripts/fetch_gdelt_archive.py` (one-time setup)
-    - Deterministic results, no API rate limits
-    - Confidence: 0.4 (first media signal)
-  - **RSS Feeds**: Port authority RSS feeds (confidence 0.6) - configured in `config/rss_feeds.yaml`
-    - Robust parsing: skips broken entries, doesn't drop entire feeds
-    - Aggressive timestamp normalization
-  - **Port Closures**: Validated incident reports from `validated_incidents.csv`
-- **Satellite EO**: Sentinel-1 / Sentinel-2 archives (activity proxies)
-- **AIS**: 
-  - **Primary**: MarineSIa API (historical aggregated AIS data)
-  - **Fallback**: AISStream (real-time snapshot if MarineSIa unavailable)
-  - **Simulated**: Fallback data if both APIs unavailable (for testing)
-
-All OSINT sources flow through the OSINT gating layer for multi-source confirmation before affecting OCI.
-
-## Success Criteria
-
-The engine can answer:
-
-- "Did SentinelGrid flag this disruption early?"
-- "How early?"
-- "How often did it overreact?"
-- "Where does it miss?"
-
-The goal is **evidence, not performance inflation**.
-
-## Module Structure
-
-```
-backtesting/
-├── __init__.py
-├── runner.py              # Main backtest orchestrator
-├── metrics.py             # Metrics computation
-├── lead_time.py           # Lead time calculation
-├── ground_truth_events.json  # Ground truth dataset
-└── reports/               # Output directory
-    ├── backtest_results.json
-    ├── backtest_summary.md
-    └── backtest_per_event.csv
-
-data/
-└── gdelt_archive/         # Pre-ingested GDELT data (one-time fetch)
-    ├── 2010.parquet
-    ├── 2011.parquet
-    └── ...
-```
-
-## GDELT Archive Setup
-
-The backtesting engine uses a **local GDELT archive** instead of API calls for:
-- **Deterministic results**: Same data every run
-- **No rate limits**: No API failures during backtesting
-- **Faster execution**: Local file reads vs API calls
-
-### Fetching the Archive
-
-Run once before backtesting:
-
-```bash
-python scripts/fetch_gdelt_archive.py --years 15 --output data/gdelt_archive
-```
-
-This fetches GDELT articles for maritime/port keywords and saves them as parquet files (one per year).
-
-### Archive Structure
-
-Each year file contains:
-- `timestamp`: Article publication date
-- `title`: Article title
-- `url`: Article URL
-- `source`: News source
-- `domain`: Source domain
-- `seendate`: GDELT seendate
-
-The backtesting engine automatically uses the archive when available.
+## Limitations (read before citing numbers)
+- Two negative controls make the false-positive rate a very coarse estimate.
+- Event-type-aware gating is off by default (`--event-type-aware-gate` turns it on);
+  using the label's event type during replay would leak information.
+- Ground-truth confirmation dates are approximate public-reporting dates.

@@ -1,5 +1,5 @@
 /**
- * NodeMap Component - Level-4 Operational Dashboard
+ * NodeMap - SentinelRisk v1.0
  * 
  * Global map view showing ONLY watchlist nodes.
  * Node color = decision posture.
@@ -9,7 +9,7 @@
  * NO implied global coverage.
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -31,6 +31,8 @@ const DefaultIcon = L.icon({
 });
 
 L.Marker.prototype.options.icon = DefaultIcon;
+
+const num = (v, digits, suffix = '') => (v === null || v === undefined ? 'n/a' : `${Number(v).toFixed(digits)}${suffix}`);
 
 const POSTURE_COLORS = {
   NORMAL: '#4CAF50',    // Green
@@ -76,18 +78,12 @@ function NodeMarker({ node, isSelected, onNodeClick }) {
       <Popup>
         <div>
           <strong>{node.node_name}</strong><br />
-          <span style={{ fontWeight: 'bold', color: color }}>Posture: {node.posture}</span><br />
-          OCI: {node.oci?.toFixed(3) || 'N/A'}
-          {node.load_index !== undefined && (
-            <>
-              <br />Load: {node.load_index.toFixed(2)}x
-            </>
-          )}
-          {node.flow_index !== undefined && (
-            <>
-              <br />Flow: {node.flow_index.toFixed(2)}
-            </>
-          )}
+          <span style={{ fontWeight: 'bold', color: color }}>Posture: {node.posture} ({POSTURE_LABELS[node.posture] || 'unknown'})</span><br />
+          OCI: {num(node.oci, 3)}
+          <br />Load: {num(node.load_index, 2, 'x')}
+          <br />Flow: {num(node.flow_index, 2)}
+          <br />Wait pressure: {num(node.wait_pressure, 2, 'σ')}
+          {node.data_status && <><br />Data: {node.data_status}</>}
         </div>
       </Popup>
     </Marker>
@@ -135,17 +131,6 @@ export default function NodeMap({ nodes, onNodeClick, selectedNodeId }) {
   const defaultCenter = [20, 0];
   const defaultZoom = 2;
 
-  // Debug logging
-  useEffect(() => {
-    console.log(`[NodeMap] Received ${nodes?.length || 0} nodes`);
-    if (nodes && nodes.length > 0) {
-      const validNodes = nodes.filter(node => node && node.lat != null && node.lon != null && node.node_id);
-      console.log(`[NodeMap] Valid nodes: ${validNodes.length}`);
-      if (validNodes.length < nodes.length) {
-        console.warn(`[NodeMap] Filtered out ${nodes.length - validNodes.length} invalid nodes`);
-      }
-    }
-  }, [nodes]);
 
   if (!nodes || nodes.length === 0) {
     return (
@@ -174,13 +159,7 @@ export default function NodeMap({ nodes, onNodeClick, selectedNodeId }) {
         />
         <MapCenter nodes={nodes} />
         {nodes
-          .filter(node => {
-            const valid = node && node.lat != null && node.lon != null && node.node_id;
-            if (!valid && node) {
-              console.warn(`[NodeMap] Filtered invalid node:`, node);
-            }
-            return valid;
-          })
+          .filter(node => node && node.lat != null && node.lon != null && node.node_id)
           .map(node => (
             <NodeMarker
               key={node.node_id}

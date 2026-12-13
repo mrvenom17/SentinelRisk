@@ -1,148 +1,81 @@
 """
-SentinelGrid Level-4 Operational Dashboard API
+SentinelRisk v1.0 dashboard API (FastAPI).
 
-FastAPI backend for operational intelligence dashboard.
-Provides REST endpoints for:
-- Node status and posture history
-- Alerts and notifications
-- Human-in-loop acknowledgments
-- Escalation states
-- Audit log queries
+    uvicorn dashboard.api:app --port 8000
 
-NO prediction endpoints. NO autonomous actions.
+Nodes come from config/watchlist.yaml (source of truth) enriched with the latest
+DB posture. Settings updates require the X-Admin-API-Key header to match the
+ADMIN_API_KEY environment variable; when ADMIN_API_KEY is unset, updates are disabled.
 """
 
-from fastapi import FastAPI, HTTPException, Depends, Query
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
-from typing import List, Optional, Dict, Any
-from datetime import datetime, timedelta
-from pydantic import BaseModel, Field
-import psycopg2
-from psycopg2.extras import RealDictCursor
-import os
+from __future__ import annotations
+
+import hmac
 import logging
+import os
+import shutil
+from datetime import datetime, timedelta
+from typing import Any, Dict, List, Optional
+
+import psycopg2
 import yaml
-from pathlib import Path
+from fastapi import FastAPI, Header, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
+from psycopg2.extras import Json, RealDictCursor
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-# Load environment variables from .env file
-try:
-    from dotenv import load_dotenv
-    # Try multiple locations for .env file
-    env_paths = [
-        Path.cwd() / '.env',  # Current directory
-        Path(__file__).parent.parent.parent / '.env',  # Project root
-        Path.home() / '.env',  # Home directory
-    ]
-    for env_path in env_paths:
-        if env_path.exists():
-            load_dotenv(dotenv_path=env_path, override=False)
-            break
-except ImportError:
-    # python-dotenv not installed, skip .env loading
-    pass
+from config.load_env import load_environment
+from dashboard.db import get_connection
+from pipeline.config import DEFAULT_CONFIG, load_watchlist
 
+load_environment()
 logger = logging.getLogger(__name__)
 
-app = FastAPI(
-    title="SentinelGrid Operational Dashboard API",
-    description="Level-4/Level-5 operational and strategic intelligence endpoints",
-    version="5.0.0"
-)
+app = FastAPI(title="SentinelRisk v1.0 API",
+              description="Port and chokepoint operational risk postures from open data (NASA POWER, IMF PortWatch, "
+                          "GDELT, RSS). Descriptive assessments only; no forecasts.",
+              version="1.0.0")
+app.add_middleware(CORSMiddleware,
+                   allow_origins=[o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",")],
+                   allow_methods=["GET", "POST", "PUT"], allow_headers=["Content-Type", "X-Admin-API-Key"])
 
-# CORS middleware for frontend
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],  # Configure appropriately for production
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+POSTURE_PATTERN = "^(NORMAL|WATCH|WARNING|CRITICAL)$"
+STATUS_FIELDS = ["posture", "oci", "confidence", "timestamp", "escalation_state", "escalated_by",
+                 "escalation_comment", "unacknowledged_alert_count", "load_index", "flow_index", "wait_pressure",
+                 "posture_reasoning", "risk_type", "data_status", "decision_hint", "explanation",
+                 "baseline_comparison", "contributing_signals", "data_latency_seconds"]
 
-# Database connection cache (module-level)
-_db_user_cache = None
 
-def get_db_connection():
-    """Get PostgreSQL connection with fallback to system user."""
-    global _db_user_cache
-    
-    host = os.getenv("DB_HOST", "localhost")
-    port = os.getenv("DB_PORT", "5432")
-    database = os.getenv("DB_NAME", "sentinelgrid")
-    password = os.getenv("DB_PASSWORD", "")
-    
-    # Use cached user if available (avoids repeated warnings)
-    if _db_user_cache is not None:
-        try:
-            conn = psycopg2.connect(
-                host=host,
-                port=port,
-                database=database,
-                user=_db_user_cache,
-                password=password
-            )
-            return conn
-        except psycopg2.OperationalError:
-            # Cache invalid, reset and try again
-            _db_user_cache = None
-    
-    # Try configured user first, then fallback to system username
-    user = os.getenv("DB_USER", "postgres")
-    system_user = os.getenv("USER", os.getenv("USERNAME", "postgres"))
-    
-    # Try primary user first
-    try:
-        conn = psycopg2.connect(
-            host=host,
-            port=port,
-            database=database,
-            user=user,
-            password=password
-        )
-        # Cache successful user
-        _db_user_cache = user
-        return conn
-    except psycopg2.OperationalError as e:
-        # If "role does not exist" and we haven't tried system user yet
-        if "does not exist" in str(e) and user != system_user:
-            # Only log warning once (when cache is None)
-            if _db_user_cache is None:
-                logger.info(f"Using system user '{system_user}' (configured user '{user}' not found)")
-            try:
-                conn = psycopg2.connect(
-                    host=host,
-                    port=port,
-                    database=database,
-                    user=system_user,
-                    password=password
-                )
-                # Cache successful user
-                _db_user_cache = system_user
-                return conn
-            except psycopg2.OperationalError:
-                # Re-raise original error
-                raise e
-        else:
-            raise
-
-# ============================================================================
-# PYDANTIC MODELS
-# ============================================================================
-
+# ============================================================================ models
 class NodeStatus(BaseModel):
     node_id: str
     node_name: str
     lat: float
     lon: float
     infra_type: str
-    country: Optional[str]
-    priority: str
-    posture: str
-    oci: float
-    confidence: str
-    escalation_state: Optional[str]
-    unacknowledged_alert_count: int
-    timestamp: datetime
+    country: Optional[str] = None
+    region: Optional[str] = None
+    priority: str = "medium"
+    posture: str = "NORMAL"
+    oci: float = 0.5
+    confidence: str = "LOW"
+    timestamp: Optional[datetime] = None
+    escalation_state: Optional[str] = None
+    escalated_by: Optional[str] = None
+    escalation_comment: Optional[str] = None
+    unacknowledged_alert_count: int = 0
+    load_index: Optional[float] = None
+    flow_index: Optional[float] = None
+    wait_pressure: Optional[float] = None
+    posture_reasoning: Optional[Dict[str, Any]] = None
+    risk_type: Optional[str] = None
+    data_status: Optional[str] = None
+    decision_hint: Optional[str] = None
+    explanation: Optional[str] = None
+    baseline_comparison: Optional[str] = None
+    contributing_signals: List[str] = []
+    data_latency_seconds: Optional[int] = None
+
 
 class PostureHistory(BaseModel):
     node_id: str
@@ -150,8 +83,13 @@ class PostureHistory(BaseModel):
     posture: str
     oci: float
     confidence: str
-    contributing_signals: List[str]
-    explanation: str
+    contributing_signals: List[str] = []
+    explanation: Optional[str] = None
+    load_index: Optional[float] = None
+    flow_index: Optional[float] = None
+    wait_pressure: Optional[float] = None
+    data_status: Optional[str] = None
+
 
 class Alert(BaseModel):
     id: int
@@ -161,787 +99,304 @@ class Alert(BaseModel):
     severity: str
     title: str
     message: str
+    payload: Optional[Dict[str, Any]] = None
     acknowledged: bool
-    acknowledged_by: Optional[str]
-    acknowledged_at: Optional[datetime]
+    acknowledged_by: Optional[str] = None
+    acknowledged_at: Optional[datetime] = None
+    acknowledgment_comment: Optional[str] = None
     created_at: datetime
 
+
 class AcknowledgeAlertRequest(BaseModel):
-    user_id: str
+    user_id: str = Field(..., min_length=1, max_length=100)
     comment: Optional[str] = None
+
 
 class EscalationRequest(BaseModel):
     escalation_state: str = Field(..., pattern="^(under_review|escalated|resolved)$")
-    escalated_by: str
+    escalated_by: str = Field(..., min_length=1, max_length=100)
     comment: Optional[str] = None
+
 
 class AuditLogEntry(BaseModel):
     id: int
     timestamp: datetime
     event_type: str
-    node_id: Optional[str]
-    user_id: Optional[str]
+    node_id: Optional[str] = None
+    user_id: Optional[str] = None
     action: str
-    details: Dict
+    details: Optional[Dict[str, Any]] = None
 
-# ============================================================================
-# NODE ENDPOINTS
-# ============================================================================
 
-@app.get("/api/v1/nodes", response_model=List[NodeStatus])
-async def get_nodes(
-    posture: Optional[str] = Query(None, pattern="^(NORMAL|WATCH|WARNING|CRITICAL)$"),
-    infra_type: Optional[str] = None,
-    country: Optional[str] = None
-):
-    """
-    Get all nodes with current status.
-    
-    Uses watchlist as source of truth, enriches with database status if available.
-    This ensures all 20 nodes (including new operational nodes) are always returned.
-    
-    Filters:
-    - posture: Filter by decision posture
-    - infra_type: Filter by infrastructure type
-    - country: Filter by country
-    """
-    # Always load from watchlist first (source of truth for all nodes)
-    watchlist_nodes = {}
-    try:
-        import yaml
-        from pathlib import Path
-        
-        # Resolve watchlist path - works whether API runs from project root or dashboard/
-        script_dir = Path(__file__).parent  # dashboard/
-        project_root = script_dir.parent    # project root
-        watchlist_path = project_root / "config" / "watchlist.yaml"
-        
-        # Also try relative path (if running from project root)
-        if not watchlist_path.exists():
-            watchlist_path = Path("config/watchlist.yaml")
-        
-        if watchlist_path.exists():
-            logger.info(f"Loading watchlist from: {watchlist_path}")
-            with open(watchlist_path, 'r') as f:
-                watchlist_data = yaml.safe_load(f)
-            
-            for node_data in watchlist_data.get('nodes', []):
-                node_id = node_data.get('node_id')
-                if not node_id:
-                    continue
-                    
-                # Create base node from watchlist data
-                watchlist_nodes[node_id] = {
-                    'node_id': node_id,
-                    'node_name': node_data.get('name'),
-                    'lat': float(node_data.get('lat', 0)),
-                    'lon': float(node_data.get('lon', 0)),
-                    'infra_type': node_data.get('infra_type', 'harbour'),
-                    'country': node_data.get('country'),
-                    'priority': node_data.get('priority', 'medium'),
-                    'posture': 'NORMAL',  # Default if no DB data
-                    'oci': 0.5,  # Default if no DB data
-                    'confidence': 'LOW',  # Default if no DB data
-                    'escalation_state': None,
-                    'unacknowledged_alert_count': 0,
-                    'timestamp': datetime.now()
-                }
-            logger.info(f"Loaded {len(watchlist_nodes)} nodes from watchlist")
-        else:
-            logger.error(f"Watchlist file not found at: {watchlist_path}")
-            logger.error(f"Tried paths: {project_root / 'config' / 'watchlist.yaml'}, {Path('config/watchlist.yaml')}")
-    except Exception as e:
-        logger.error(f"Failed to load nodes from watchlist: {e}", exc_info=True)
-    
-    # Try to enrich with database status if available
-    db_status_map = {}
-    try:
-        conn = get_db_connection()
-        try:
-            with conn.cursor(cursor_factory=RealDictCursor) as cur:
-                query = """
-                    SELECT * FROM node_status
-                    WHERE 1=1
-                """
-                params = []
-                
-                if posture:
-                    query += " AND posture = %s"
-                    params.append(posture)
-                
-                if infra_type:
-                    query += " AND infra_type = %s"
-                    params.append(infra_type)
-                
-                if country:
-                    query += " AND country = %s"
-                    params.append(country)
-                
-                query += " ORDER BY node_name"
-                
-                cur.execute(query, params)
-                rows = cur.fetchall()
-                
-                # Create map of node_id -> status data
-                for row in rows:
-                    node_id = row.get('node_id')
-                    if node_id:
-                        db_status_map[node_id] = dict(row)
-        finally:
-            conn.close()
-    except psycopg2.OperationalError as e:
-        logger.info(f"Database unavailable, using watchlist only: {e}")
-    except Exception as e:
-        logger.warning(f"Database error, using watchlist only: {e}")
-    
-    # Merge: use watchlist as base, enrich with DB status where available
-    nodes = []
-    for node_id, base_node in watchlist_nodes.items():
-        # Start with watchlist data
-        node = base_node.copy()
-        
-        # Enrich with database status if available
-        if node_id in db_status_map:
-            db_data = db_status_map[node_id]
-            # Update status fields from DB, but keep watchlist lat/lon/name
-            node.update({
-                'posture': db_data.get('posture', 'NORMAL'),
-                'oci': db_data.get('oci', 0.5),
-                'confidence': db_data.get('confidence', 'LOW'),
-                'escalation_state': db_data.get('escalation_state'),
-                'unacknowledged_alert_count': db_data.get('unacknowledged_alert_count', 0),
-                'timestamp': db_data.get('timestamp', datetime.now())
-            })
-        
-        # Apply filters
-        if posture and node['posture'] != posture:
-            continue
-        if infra_type and node['infra_type'] != infra_type:
-            continue
-        if country and node.get('country') != country:
-            continue
-        
-        nodes.append(node)
-    
-    # Sort by node_name for consistency
-    nodes.sort(key=lambda x: x.get('node_name', ''))
-    
-    logger.info(f"Loaded {len(nodes)} nodes (watchlist: {len(watchlist_nodes)}, DB enriched: {len(db_status_map)})")
-    return nodes
+class _Section(BaseModel):
+    model_config = ConfigDict(extra="allow")
 
-@app.get("/api/v1/nodes/{node_id}", response_model=NodeStatus)
-async def get_node(node_id: str):
-    """
-    Get single node with current status.
-    
-    Falls back to watchlist if node not in database.
-    """
-    # Try database first
-    try:
-        conn = get_db_connection()
-        try:
-            with conn.cursor(cursor_factory=RealDictCursor) as cur:
-                cur.execute("SELECT * FROM node_status WHERE node_id = %s", (node_id,))
-                row = cur.fetchone()
-                
-                if row:
-                    return dict(row)
-        finally:
-            conn.close()
-    except psycopg2.OperationalError:
-        logger.info(f"Database unavailable, checking watchlist for node {node_id}")
-    except Exception as e:
-        logger.warning(f"Database error checking node {node_id}: {e}")
-    
-    # Fallback: Load from watchlist
-    try:
-        import yaml
-        from pathlib import Path
-        
-        # Resolve watchlist path - works whether API runs from project root or dashboard/
-        script_dir = Path(__file__).parent  # dashboard/
-        project_root = script_dir.parent    # project root
-        watchlist_path = project_root / "config" / "watchlist.yaml"
-        
-        # Also try relative path (if running from project root)
-        if not watchlist_path.exists():
-            watchlist_path = Path("config/watchlist.yaml")
-        
-        if watchlist_path.exists():
-            with open(watchlist_path, 'r') as f:
-                watchlist_data = yaml.safe_load(f)
-            
-            # Find the node in watchlist
-            for node_data in watchlist_data.get('nodes', []):
-                if node_data.get('node_id') == node_id:
-                    # Create NodeStatus from watchlist data
-                    node = {
-                        'node_id': node_id,
-                        'node_name': node_data.get('name'),
-                        'lat': float(node_data.get('lat', 0)),
-                        'lon': float(node_data.get('lon', 0)),
-                        'infra_type': node_data.get('infra_type', 'harbour'),
-                        'country': node_data.get('country'),
-                        'priority': node_data.get('priority', 'medium'),
-                        'posture': 'NORMAL',  # Default if no DB data
-                        'oci': 0.5,  # Default if no DB data
-                        'confidence': 'LOW',  # Default if no DB data
-                        'escalation_state': None,
-                        'unacknowledged_alert_count': 0,
-                        'timestamp': datetime.now()
-                    }
-                    logger.info(f"Found node {node_id} in watchlist")
-                    return node
-            
-            # Node not found in watchlist either
-            raise HTTPException(status_code=404, detail=f"Node {node_id} not found in watchlist or database")
-        else:
-            raise HTTPException(status_code=404, detail=f"Watchlist file not found and node {node_id} not in database")
-    except HTTPException:
-        raise
-    except Exception as e:
-        logger.error(f"Failed to load node {node_id} from watchlist: {e}")
-        raise HTTPException(status_code=500, detail=f"Error loading node: {str(e)}")
 
-@app.get("/api/v1/nodes/{node_id}/posture-history", response_model=List[PostureHistory])
-async def get_posture_history(
-    node_id: str,
-    days: int = Query(90, ge=1, le=365)
-):
-    """
-    Get posture history for a node.
-    
-    Returns last N days of posture snapshots.
-    If node not in database, returns empty list (new nodes have no history yet).
-    """
-    try:
-        conn = get_db_connection()
-        try:
-            with conn.cursor(cursor_factory=RealDictCursor) as cur:
-                start_date = datetime.now() - timedelta(days=days)
-                
-                cur.execute("""
-                    SELECT 
-                        node_id,
-                        timestamp,
-                        posture,
-                        oci,
-                        confidence,
-                        contributing_signals,
-                        explanation
-                    FROM node_postures
-                    WHERE node_id = %s AND timestamp >= %s
-                    ORDER BY timestamp DESC
-                """, (node_id, start_date))
-                
-                rows = cur.fetchall()
-                return [dict(row) for row in rows]
-        finally:
-            conn.close()
-    except psycopg2.OperationalError:
-        # Database unavailable - new nodes won't have history yet
-        logger.info(f"Database unavailable for posture history of {node_id}, returning empty list")
-        return []
-    except Exception as e:
-        logger.warning(f"Error fetching posture history for {node_id}: {e}")
-        return []
+class DecisionSettings(_Section):
+    oci_normal: float = Field(..., ge=0, le=1)
+    oci_watch: float = Field(..., ge=0, le=1)
+    oci_warning: float = Field(..., ge=0, le=1)
+    min_signals_watch: int = Field(..., ge=1)
+    min_signals_warning: int = Field(..., ge=1)
+    min_signals_critical: int = Field(..., ge=1)
+    persistence_watch: int = Field(..., ge=1)
+    persistence_warning: int = Field(..., ge=1)
+    persistence_critical: int = Field(..., ge=1)
 
-# ============================================================================
-# ALERT ENDPOINTS
-# ============================================================================
+    @model_validator(mode="after")
+    def ordered(self):
+        if not self.oci_normal > self.oci_watch > self.oci_warning:
+            raise ValueError("require oci_normal > oci_watch > oci_warning")
+        if not self.persistence_watch <= self.persistence_warning <= self.persistence_critical:
+            raise ValueError("require persistence_watch <= persistence_warning <= persistence_critical")
+        return self
 
-@app.get("/api/v1/alerts", response_model=List[Alert])
-async def get_alerts(
-    acknowledged: Optional[bool] = None,
-    severity: Optional[str] = Query(None, pattern="^(WATCH|WARNING|CRITICAL)$"),
-    node_id: Optional[str] = None,
-    limit: int = Query(100, ge=1, le=1000)
-):
-    """
-    Get alerts.
-    
-    Filters:
-    - acknowledged: Filter by acknowledgment status
-    - severity: Filter by severity
-    - node_id: Filter by node
-    """
-    try:
-        conn = get_db_connection()
-        try:
-            with conn.cursor(cursor_factory=RealDictCursor) as cur:
-                query = """
-                    SELECT 
-                        a.*,
-                        n.name AS node_name
-                    FROM alerts a
-                    JOIN nodes n ON a.node_id = n.node_id
-                    WHERE 1=1
-                """
-                params = []
-                
-                if acknowledged is not None:
-                    query += " AND a.acknowledged = %s"
-                    params.append(acknowledged)
-                
-                if severity:
-                    query += " AND a.severity = %s"
-                    params.append(severity)
-                
-                if node_id:
-                    query += " AND a.node_id = %s"
-                    params.append(node_id)
-                
-                query += " ORDER BY a.created_at DESC LIMIT %s"
-                params.append(limit)
-                
-                cur.execute(query, params)
-                rows = cur.fetchall()
-                
-                return [dict(row) for row in rows]
-        finally:
-            conn.close()
-    except psycopg2.OperationalError as e:
-        logger.error(f"Database connection error: {e}")
-        return []
-    except Exception as e:
-        logger.error(f"Error fetching alerts: {e}")
-        return []
 
-@app.post("/api/v1/alerts/{alert_id}/acknowledge")
-async def acknowledge_alert(alert_id: int, request: AcknowledgeAlertRequest):
-    """
-    Acknowledge an alert (human-in-loop).
-    
-    Records who acknowledged, when, and optional comment.
-    """
-    conn = get_db_connection()
-    try:
-        with conn.cursor() as cur:
-            cur.execute("SELECT acknowledge_alert(%s, %s, %s)", 
-                       (alert_id, request.user_id, request.comment))
-            result = cur.fetchone()[0]
-            
-            if not result:
-                raise HTTPException(status_code=404, detail="Alert not found or already acknowledged")
-            
-            conn.commit()
-            return {"status": "acknowledged", "alert_id": alert_id}
-    finally:
-        conn.close()
+class ZScoreSettings(_Section):
+    weak: float = Field(..., gt=0)
+    strong: float = Field(..., gt=0)
 
-# ============================================================================
-# ESCALATION ENDPOINTS
-# ============================================================================
+    @model_validator(mode="after")
+    def ordered(self):
+        if not self.weak < self.strong:
+            raise ValueError("require weak < strong")
+        return self
 
-@app.get("/api/v1/nodes/{node_id}/escalation")
-async def get_escalation(node_id: str):
-    """Get current escalation state for a node."""
-    conn = get_db_connection()
+
+class AnomalySettings(_Section):
+    zscore: ZScoreSettings
+
+
+class OCISettings(_Section):
+    default_weights: Dict[str, float]
+
+    @field_validator("default_weights")
+    @classmethod
+    def sums_to_one(cls, w):
+        from features.oci import check_weights
+        check_weights(w)
+        return w
+
+
+class GateSettings(_Section):
+    confidence_threshold: float = Field(..., ge=0, le=1)
+    min_sources: int = Field(..., ge=1)
+    min_persistence_days: int = Field(..., ge=1)
+
+
+class SettingsUpdate(_Section):
+    decision: DecisionSettings
+    anomaly_thresholds: AnomalySettings
+    oci: OCISettings
+    osint_gate: GateSettings
+
+
+# ============================================================================ helpers
+def _db_rows(query: str, params=()) -> List[Dict]:
+    conn = get_connection()
     try:
         with conn.cursor(cursor_factory=RealDictCursor) as cur:
-            cur.execute("""
-                SELECT * FROM node_escalations
-                WHERE node_id = %s AND resolved_at IS NULL
-                ORDER BY created_at DESC
-                LIMIT 1
-            """, (node_id,))
-            
-            row = cur.fetchone()
-            if row:
-                return dict(row)
-            return None
+            cur.execute(query, params)
+            return [dict(r) for r in cur.fetchall()]
     finally:
         conn.close()
 
-@app.post("/api/v1/nodes/{node_id}/escalation")
-async def create_escalation(node_id: str, request: EscalationRequest):
-    """
-    Create or update escalation state for a node.
-    
-    Escalation states: under_review, escalated, resolved
-    These do NOT change OCI - they reflect human workflow only.
-    """
-    conn = get_db_connection()
+
+def _watchlist_nodes() -> Dict[str, Dict]:
+    return {n["node_id"]: {"node_id": n["node_id"], "node_name": n["name"], "lat": float(n["lat"]),
+                           "lon": float(n["lon"]), "infra_type": n["infra_type"], "country": n.get("country"),
+                           "region": n.get("region"), "priority": n.get("priority", "medium")}
+            for n in load_watchlist()}
+
+
+def _merge_status(base: Dict, db: Optional[Dict]) -> Dict:
+    node = dict(base)
+    if db:
+        for f in STATUS_FIELDS:
+            if db.get(f) is not None:
+                node[f] = float(db[f]) if f == "oci" else db[f]
+    return node
+
+
+def _status_map() -> Dict[str, Dict]:
+    try:
+        return {r["node_id"]: r for r in _db_rows("SELECT * FROM node_status")}
+    except psycopg2.OperationalError as e:
+        logger.info(f"Database unavailable, serving watchlist defaults: {e}")
+        return {}
+
+
+# ============================================================================ nodes
+@app.get("/api/v1/nodes", response_model=List[NodeStatus])
+def get_nodes(posture: Optional[str] = Query(None, pattern=POSTURE_PATTERN), infra_type: Optional[str] = None,
+              country: Optional[str] = None):
+    """All watchlist nodes with their latest posture. Filters apply to the MERGED status."""
+    status = _status_map()
+    nodes = [_merge_status(base, status.get(nid)) for nid, base in _watchlist_nodes().items()]
+    if posture:
+        nodes = [n for n in nodes if n.get("posture", "NORMAL") == posture]
+    if infra_type:
+        nodes = [n for n in nodes if n["infra_type"] == infra_type]
+    if country:
+        nodes = [n for n in nodes if n.get("country") == country]
+    return sorted(nodes, key=lambda n: n["node_name"])
+
+
+@app.get("/api/v1/nodes/{node_id}", response_model=NodeStatus)
+def get_node(node_id: str):
+    base = _watchlist_nodes().get(node_id)
+    if base is None:
+        raise HTTPException(status_code=404, detail="Node not found")
+    return _merge_status(base, _status_map().get(node_id))
+
+
+@app.get("/api/v1/nodes/{node_id}/posture-history", response_model=List[PostureHistory])
+def get_posture_history(node_id: str, days: int = Query(90, ge=1, le=365)):
+    try:
+        return _db_rows("""
+            SELECT node_id, timestamp, posture, oci::float AS oci, confidence,
+                   COALESCE(contributing_signals, '[]'::jsonb) AS contributing_signals, explanation,
+                   load_index, flow_index, wait_pressure, data_status
+            FROM node_postures
+            WHERE node_id = %s AND timestamp >= %s AND timestamp > '1970-01-01'
+            ORDER BY timestamp DESC
+        """, (node_id, datetime.utcnow() - timedelta(days=days)))
+    except psycopg2.OperationalError:
+        return []
+
+
+# ============================================================================ alerts
+@app.get("/api/v1/alerts", response_model=List[Alert])
+def get_alerts(acknowledged: Optional[bool] = None,
+               severity: Optional[str] = Query(None, pattern=POSTURE_PATTERN),
+               node_id: Optional[str] = None, limit: int = Query(100, ge=1, le=1000)):
+    q, params = "SELECT a.*, n.name AS node_name FROM alerts a JOIN nodes n ON a.node_id = n.node_id WHERE 1=1", []
+    for cond, val in (("a.acknowledged = %s", acknowledged), ("a.severity = %s", severity), ("a.node_id = %s", node_id)):
+        if val is not None:
+            q += f" AND {cond}"
+            params.append(val)
+    try:
+        return _db_rows(q + " ORDER BY a.created_at DESC LIMIT %s", (*params, limit))
+    except psycopg2.OperationalError:
+        return []
+
+
+@app.post("/api/v1/alerts/{alert_id}/acknowledge")
+def acknowledge_alert(alert_id: int, request: AcknowledgeAlertRequest):
+    conn = get_connection()
     try:
         with conn.cursor() as cur:
-            # Check if node exists
+            cur.execute("SELECT acknowledge_alert(%s, %s, %s)", (alert_id, request.user_id, request.comment))
+            ok = cur.fetchone()[0]
+        if not ok:
+            conn.rollback()
+            raise HTTPException(status_code=404, detail="Alert not found or already acknowledged")
+        conn.commit()
+        return {"status": "acknowledged", "alert_id": alert_id}
+    finally:
+        conn.close()
+
+
+@app.get("/api/v1/feed/changes")
+def get_change_feed(hours: int = Query(24, ge=1, le=168),
+                    change_type: Optional[str] = Query(None, pattern="^(posture_upgrade|posture_downgrade|new_disruption)$")):
+    q = """SELECT a.id, a.node_id, n.name AS node_name, a.alert_type AS change_type, a.severity,
+                  a.severity AS posture, a.title, a.message, (a.payload->>'oci')::float AS oci,
+                  a.created_at, a.acknowledged
+           FROM alerts a JOIN nodes n ON a.node_id = n.node_id WHERE a.created_at >= %s"""
+    params: list = [datetime.utcnow() - timedelta(hours=hours)]
+    if change_type:
+        q += " AND a.alert_type = %s"
+        params.append(change_type)
+    try:
+        return _db_rows(q + " ORDER BY a.created_at DESC", params)
+    except psycopg2.OperationalError:
+        return []
+
+
+# ============================================================================ escalation
+@app.get("/api/v1/nodes/{node_id}/escalation")
+def get_escalation(node_id: str):
+    rows = _db_rows("""SELECT * FROM node_escalations WHERE node_id = %s AND resolved_at IS NULL
+                       ORDER BY created_at DESC LIMIT 1""", (node_id,))
+    return rows[0] if rows else None
+
+
+@app.post("/api/v1/nodes/{node_id}/escalation")
+def create_escalation(node_id: str, request: EscalationRequest):
+    conn = get_connection()
+    try:
+        with conn.cursor() as cur:
             cur.execute("SELECT 1 FROM nodes WHERE node_id = %s", (node_id,))
             if not cur.fetchone():
                 raise HTTPException(status_code=404, detail="Node not found")
-            
-            # Resolve existing escalation if creating new one
-            if request.escalation_state != 'resolved':
-                cur.execute("""
-                    UPDATE node_escalations
-                    SET resolved_at = CURRENT_TIMESTAMP
-                    WHERE node_id = %s AND resolved_at IS NULL
-                """, (node_id,))
-            
-            # Create new escalation
-            cur.execute("""
-                INSERT INTO node_escalations (node_id, escalation_state, escalated_by, comment)
-                VALUES (%s, %s, %s, %s)
-                RETURNING id
-            """, (node_id, request.escalation_state, request.escalated_by, request.comment))
-            
+            cur.execute("UPDATE node_escalations SET resolved_at = CURRENT_TIMESTAMP "
+                        "WHERE node_id = %s AND resolved_at IS NULL", (node_id,))
+            cur.execute("""INSERT INTO node_escalations (node_id, escalation_state, escalated_by, comment, resolved_at)
+                           VALUES (%s, %s, %s, %s, CASE WHEN %s = 'resolved' THEN CURRENT_TIMESTAMP END) RETURNING id""",
+                        (node_id, request.escalation_state, request.escalated_by, request.comment,
+                         request.escalation_state))
             escalation_id = cur.fetchone()[0]
-            
-            # Audit log
-            cur.execute("""
-                INSERT INTO audit_log (event_type, node_id, user_id, action, details)
-                VALUES (%s, %s, %s, %s, %s)
-            """, (
-                'escalation_created' if request.escalation_state != 'resolved' else 'escalation_resolved',
-                node_id,
-                request.escalated_by,
-                'escalation_' + request.escalation_state,
-                {'escalation_id': escalation_id, 'comment': request.comment}
-            ))
-            
-            conn.commit()
-            return {"status": "created", "escalation_id": escalation_id}
+            cur.execute("INSERT INTO audit_log (event_type, node_id, user_id, action, details) VALUES (%s, %s, %s, %s, %s)",
+                        ("escalation_resolved" if request.escalation_state == "resolved" else "escalation_created",
+                         node_id, request.escalated_by, f"escalation_{request.escalation_state}",
+                         Json({"escalation_id": escalation_id, "comment": request.comment})))
+        conn.commit()
+        return {"status": "created", "escalation_id": escalation_id}
+    except Exception:
+        conn.rollback()
+        raise
     finally:
         conn.close()
 
-# ============================================================================
-# AUDIT LOG ENDPOINTS
-# ============================================================================
 
+# ============================================================================ audit / health
 @app.get("/api/v1/audit", response_model=List[AuditLogEntry])
-async def get_audit_log(
-    node_id: Optional[str] = None,
-    event_type: Optional[str] = None,
-    start_date: Optional[datetime] = None,
-    end_date: Optional[datetime] = None,
-    limit: int = Query(1000, ge=1, le=10000)
-):
-    """
-    Query audit log.
-    
-    Immutable log of all system actions and human interactions.
-    """
-    conn = get_db_connection()
-    try:
-        with conn.cursor(cursor_factory=RealDictCursor) as cur:
-            query = "SELECT * FROM audit_log WHERE 1=1"
-            params = []
-            
-            if node_id:
-                query += " AND node_id = %s"
-                params.append(node_id)
-            
-            if event_type:
-                query += " AND event_type = %s"
-                params.append(event_type)
-            
-            if start_date:
-                query += " AND timestamp >= %s"
-                params.append(start_date)
-            
-            if end_date:
-                query += " AND timestamp <= %s"
-                params.append(end_date)
-            
-            query += " ORDER BY timestamp DESC LIMIT %s"
-            params.append(limit)
-            
-            cur.execute(query, params)
-            rows = cur.fetchall()
-            
-            return [dict(row) for row in rows]
-    finally:
-        conn.close()
+def get_audit_log(node_id: Optional[str] = None, event_type: Optional[str] = None,
+                  start_date: Optional[datetime] = None, end_date: Optional[datetime] = None,
+                  limit: int = Query(1000, ge=1, le=10000)):
+    q, params = "SELECT id, timestamp, event_type, node_id, user_id, action, details FROM audit_log WHERE 1=1", []
+    for cond, val in (("node_id = %s", node_id), ("event_type = %s", event_type),
+                      ("timestamp >= %s", start_date), ("timestamp <= %s", end_date)):
+        if val is not None:
+            q += f" AND {cond}"
+            params.append(val)
+    return _db_rows(q + " ORDER BY timestamp DESC LIMIT %s", (*params, limit))
 
-# ============================================================================
-# CHANGE FEED ENDPOINTS
-# ============================================================================
-
-@app.get("/api/v1/feed/changes")
-async def get_change_feed(
-    hours: int = Query(24, ge=1, le=168),  # Max 7 days
-    change_type: Optional[str] = Query(None, pattern="^(posture_upgrade|posture_downgrade|new_disruption)$")
-):
-    """
-    Get chronological change feed.
-    
-    Returns:
-    - Posture upgrades (worsening)
-    - Posture downgrades (improving)
-    - New disruption detections
-    
-    This is NOT a news feed - it's operational change tracking.
-    """
-    try:
-        conn = get_db_connection()
-        try:
-            with conn.cursor(cursor_factory=RealDictCursor) as cur:
-                start_time = datetime.now() - timedelta(hours=hours)
-                
-                query = """
-                    SELECT 
-                        a.id,
-                        a.node_id,
-                        n.name AS node_name,
-                        a.alert_type AS change_type,
-                        a.severity,
-                        a.title,
-                        a.message,
-                        a.created_at,
-                        a.acknowledged
-                    FROM alerts a
-                    JOIN nodes n ON a.node_id = n.node_id
-                    WHERE a.created_at >= %s
-                """
-                params = [start_time]
-                
-                if change_type:
-                    query += " AND a.alert_type = %s"
-                    params.append(change_type)
-                
-                query += " ORDER BY a.created_at DESC"
-                
-                cur.execute(query, params)
-                rows = cur.fetchall()
-                
-                return [dict(row) for row in rows]
-        finally:
-            conn.close()
-    except psycopg2.OperationalError as e:
-        logger.error(f"Database connection error: {e}")
-        return []
-    except Exception as e:
-        logger.error(f"Error fetching change feed: {e}")
-        return []
-
-# ============================================================================
-# HEALTH CHECK
-# ============================================================================
-
-# ============================================================================
-# LEVEL-5 STRATEGIC ENDPOINTS
-# ============================================================================
-
-class ScenarioEnvelope(BaseModel):
-    scenario_id: int
-    node_id: str
-    time_horizon_days: int
-    assumptions: List[str]
-    drivers: List[Dict]
-    best_case: Dict
-    base_case: Dict
-    worst_case: Dict
-    confidence_bands: Dict
-    uncertainty_factors: List[str]
-    implications: List[str]
-    label: str
-    generated_at: datetime
-
-@app.get("/api/v1/scenarios", response_model=List[ScenarioEnvelope])
-async def get_scenarios(
-    node_id: Optional[str] = None,
-    limit: int = Query(100, ge=1, le=1000)
-):
-    """
-    Get scenario envelopes (NOT predictions).
-    
-    Returns strategic scenario assessments with explicit uncertainty.
-    """
-    try:
-        from strategic.scenario_service import ScenarioService
-        service = ScenarioService()
-        scenarios = service.list_scenarios(node_id=node_id, limit=limit)
-        return scenarios
-    except Exception as e:
-        logger.error(f"Error fetching scenarios: {e}")
-        return []
-
-@app.post("/api/v1/scenarios/generate")
-async def generate_scenario(
-    node_id: str,
-    time_horizon_days: int = Query(30, ge=1, le=90)
-):
-    """
-    Generate scenario envelope for node.
-    
-    Uses real Level-4 data and policy-approved influence graph.
-    """
-    try:
-        from strategic.scenario_service import ScenarioService
-        service = ScenarioService()
-        result = service.generate_scenario_for_node(node_id, time_horizon_days)
-        return result
-    except Exception as e:
-        logger.error(f"Error generating scenario: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
-
-@app.get("/api/v1/influence-graph")
-async def get_influence_graph():
-    """
-    Get policy-approved influence graph.
-    
-    Returns all approved edges (no free discovery).
-    """
-    try:
-        from strategic.influence_graph_manager import InfluenceGraphManager
-        manager = InfluenceGraphManager()
-        graph = manager.get_graph()
-        validation = manager.validate_graph()
-        return {
-            'graph': graph,
-            'validation': validation
-        }
-    except Exception as e:
-        logger.error(f"Error fetching influence graph: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
-
-@app.get("/api/v1/models", response_model=List[Dict])
-async def get_models(
-    approval_status: Optional[str] = Query(None, pattern="^(pending|approved|rejected)$"),
-    model_type: Optional[str] = None
-):
-    """Get models from registry."""
-    try:
-        from governance.model_registry import ModelRegistry
-        registry = ModelRegistry()
-        models = registry.list_models(approval_status=approval_status, model_type=model_type)
-        return models
-    except Exception as e:
-        logger.error(f"Error fetching models: {e}")
-        return []
-
-@app.get("/api/v1/change-control", response_model=List[Dict])
-async def get_change_requests(
-    review_status: Optional[str] = Query(None, pattern="^(pending|approved|rejected)$"),
-    change_type: Optional[str] = None
-):
-    """Get change control requests."""
-    try:
-        from governance.change_control import ChangeControlBoard
-        board = ChangeControlBoard()
-        changes = board.list_changes(review_status=review_status, change_type=change_type)
-        return changes
-    except Exception as e:
-        logger.error(f"Error fetching change requests: {e}")
-        return []
-
-@app.get("/api/v1/redteam-tests", response_model=List[Dict])
-async def get_redteam_tests(
-    model_id: Optional[int] = None,
-    test_status: Optional[str] = Query(None, pattern="^(pending|passed|failed|conditional)$")
-):
-    """Get red-team test results."""
-    try:
-        conn = get_db_connection()
-        try:
-            with conn.cursor(cursor_factory=RealDictCursor) as cur:
-                query = "SELECT * FROM redteam_tests WHERE 1=1"
-                params = []
-                
-                if model_id:
-                    query += " AND model_id = %s"
-                    params.append(model_id)
-                
-                if test_status:
-                    query += " AND test_status = %s"
-                    params.append(test_status)
-                
-                query += " ORDER BY tested_at DESC LIMIT 100"
-                
-                cur.execute(query, params)
-                return [dict(row) for row in cur.fetchall()]
-        finally:
-            conn.close()
-    except Exception as e:
-        logger.error(f"Error fetching red-team tests: {e}")
-        return []
-
-# ============================================================================
-# HEALTH CHECK
-# ============================================================================
 
 @app.get("/api/v1/health")
-async def health_check():
-    """Health check endpoint."""
+def health_check():
     try:
-        conn = get_db_connection()
-        conn.close()
-        return {"status": "healthy", "database": "connected"}
+        get_connection().close()
+        return {"status": "healthy", "database": "connected", "nodes": len(load_watchlist())}
     except Exception as e:
-        return JSONResponse(
-            status_code=503,
-            content={"status": "unhealthy", "error": str(e)}
-        )
+        raise HTTPException(status_code=503, detail=f"database unavailable: {e}")
 
-# Settings endpoints
+
+# ============================================================================ settings
 @app.get("/api/v1/settings")
-async def get_settings():
-    """Get all system settings from config/settings.yaml"""
-    try:
-        # Resolve settings path - works whether API runs from project root or dashboard/
-        script_dir = Path(__file__).parent  # dashboard/
-        project_root = script_dir.parent    # project root
-        config_path = project_root / "config" / "settings.yaml"
-        
-        # Also try relative path (if running from project root)
-        if not config_path.exists():
-            config_path = Path("config/settings.yaml")
-        
-        if not config_path.exists():
-            raise HTTPException(status_code=404, detail="Settings file not found")
-        
-        with open(config_path, 'r') as f:
-            settings = yaml.safe_load(f)
-        
-        return settings
-    except HTTPException:
-        raise
-    except Exception as e:
-        logger.error(f"Failed to load settings: {e}")
-        raise HTTPException(status_code=500, detail=f"Failed to load settings: {str(e)}")
+def get_settings():
+    with open(DEFAULT_CONFIG) as f:
+        return yaml.safe_load(f)
+
+
+def require_admin(key: Optional[str]):
+    expected = os.getenv("ADMIN_API_KEY")
+    if not expected:
+        raise HTTPException(status_code=403, detail="Settings updates are disabled: set ADMIN_API_KEY on the server")
+    if not key or not hmac.compare_digest(key, expected):
+        raise HTTPException(status_code=401, detail="Invalid or missing X-Admin-API-Key header")
 
 
 @app.put("/api/v1/settings")
-async def update_settings(settings: Dict[str, Any]):
-    """Update system settings in config/settings.yaml"""
-    backup_path = None
+def update_settings(settings: SettingsUpdate, x_admin_api_key: Optional[str] = Header(None)):
+    require_admin(x_admin_api_key)
+    backup = DEFAULT_CONFIG.with_suffix(".yaml.backup")
+    shutil.copy2(DEFAULT_CONFIG, backup)
     try:
-        # Resolve settings path
-        script_dir = Path(__file__).parent  # dashboard/
-        project_root = script_dir.parent    # project root
-        config_path = project_root / "config" / "settings.yaml"
-        
-        # Also try relative path (if running from project root)
-        if not config_path.exists():
-            config_path = Path("config/settings.yaml")
-        
-        if not config_path.exists():
-            raise HTTPException(status_code=404, detail="Settings file not found")
-        
-        # Backup original file
-        backup_path = config_path.with_suffix('.yaml.backup')
-        import shutil
-        shutil.copy2(config_path, backup_path)
-        
-        # Write updated settings
-        with open(config_path, 'w') as f:
-            yaml.dump(settings, f, default_flow_style=False, sort_keys=False, indent=2, allow_unicode=True)
-        
-        logger.info("Settings updated successfully")
-        return {"status": "success", "message": "Settings updated successfully"}
-    except HTTPException:
-        raise
+        with open(DEFAULT_CONFIG, "w") as f:
+            yaml.safe_dump(settings.model_dump(), f, default_flow_style=False, sort_keys=False, allow_unicode=True)
     except Exception as e:
-        logger.error(f"Failed to update settings: {e}")
-        # Restore backup on error if it exists
-        if backup_path and backup_path.exists():
-            try:
-                import shutil
-                shutil.copy2(backup_path, config_path)
-            except:
-                pass
-        raise HTTPException(status_code=500, detail=f"Failed to update settings: {str(e)}")
-
-
-if __name__ == "__main__":
-    import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+        shutil.copy2(backup, DEFAULT_CONFIG)
+        raise HTTPException(status_code=500, detail=f"Failed to write settings: {e}")
+    return {"status": "success", "message": "Settings updated (backup: settings.yaml.backup)"}
