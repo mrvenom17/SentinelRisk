@@ -158,9 +158,9 @@ CTX = pd.DataFrame([{"node_id": "SUE-001", "timestamp": pd.Timestamp("2021-03-24
 
 def test_gdelt_only_needs_three_domains_within_48h():
     gate = OSINTGate(mode="backtest")
-    three = [("SUE-001", "2021-03-23", "t", "gdelt:reuters.com", 0.4, "alias"),
-             ("SUE-001", "2021-03-24", "t", "gdelt:bbc.co.uk", 0.4, "alias"),
-             ("SUE-001", "2021-03-24", "t", "gdelt:lloydslist.com", 0.4, "alias")]
+    three = [("SUE-001", "2021-03-23", "Giant container ship blocks Suez Canal", "gdelt:reuters.com", 0.4, "alias"),
+             ("SUE-001", "2021-03-24", "Suez Canal authority suspends navigation", "gdelt:bbc.co.uk", 0.4, "alias"),
+             ("SUE-001", "2021-03-24", "Tankers queue as Ever Given stays stuck", "gdelt:lloydslist.com", 0.4, "alias")]
     out = gate.gate_osint_signals(_osint(three), CTX)
     assert out["timestamp"].dt.strftime("%Y-%m-%d").tolist() == ["2021-03-24"] and out["source_count"].item() == 3
     two = three[:2]
@@ -169,7 +169,8 @@ def test_gdelt_only_needs_three_domains_within_48h():
     far = [("SUE-001", "2021-03-21", *three[0][2:])] + three[1:]
     assert gate.gate_osint_signals(_osint(far), CTX).empty
     # same outlet repeated does not count as corroboration
-    same = [("SUE-001", d, "t", "gdelt:reuters.com", 0.4, "alias") for d in ("2021-03-23", "2021-03-24", "2021-03-24")]
+    same = [("SUE-001", d, f"Suez story {i}", "gdelt:reuters.com", 0.4, "alias")
+            for i, d in enumerate(("2021-03-23", "2021-03-24", "2021-03-24"))]
     assert gate.gate_osint_signals(_osint(same), CTX).empty
 
 

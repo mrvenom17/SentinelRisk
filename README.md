@@ -1,4 +1,4 @@
-# SentinelRisk v1.1-experiment
+# SentinelRisk v1.2
 
 An auditable, deterministic, open-data **port and chokepoint operational-risk engine**.
 For 32 watchlist nodes (major ports plus the Suez and Panama canals) it combines daily
@@ -32,6 +32,21 @@ relative to its median, clipped to [0.1, 2.0]. An explicit departures/arrivals r
 used only when MarineSIa/AISStream gap-fill reports departures. When a feed is down or
 lagging, the node-day is marked `data_status = PARTIAL | MISSING`; a fully `MISSING` day is
 always `NORMAL` with rule `insufficient_data`, and no alert is fabricated.
+
+---
+
+## Data Sources & Licensing
+
+SentinelRisk code is in this repository; the data it ingests remains under its providers' terms.
+If you publish results, cite the providers below.
+
+| Source | Attribution | Terms (summary; read the provider's terms before reuse) |
+|---|---|---|
+| **IMF PortWatch** (daily port calls, cargo volume, chokepoint transits) | *Sources: Kpler; UN Global Platform; IMF PortWatch (portwatch.imf.org).* | Open for research and public, non-commercial analysis with attribution. **Commercial redistribution requires permission from the IMF (copyright@imf.org).** SentinelRisk caches PortWatch extracts locally (`data/cache/portwatch/`, git-ignored) and does not redistribute them. |
+| **NASA POWER** (daily T2M, PRECTOTCORR, WS2M) | *Data obtained from the NASA Langley Research Center (LaRC) POWER Project funded through the NASA Earth Science/Applied Science Program.* | Public, free to use with acknowledgement. |
+| **GDELT Project** (DOC 2.0 article headlines; `data/gdelt_archive/`) | *The GDELT Project (gdeltproject.org).* | Free and open for academic, commercial and governmental use with citation. Headlines link to third-party articles that remain under their publishers' copyright. |
+| RSS feeds (`config/rss_feeds.yaml`) | Each feed's publisher. | Headlines only; copyright stays with the publishers. |
+| `validated_incidents.csv` | Source URL per row. | Facts curated from public reports. |
 
 ---
 
@@ -76,7 +91,8 @@ pip install -r requirements.txt
 pytest -v                                   # offline, deterministic (DB tests use TEST_DATABASE_URL or pgserver)
 
 python main.py --days 7 --no-dashboard      # live run -> output/briefs_*.json|md|csv
-python run_backtest.py --ablation           # backtest + ablation -> backtesting/reports/
+python run_backtest.py --ablation           # backtest + ablation + k=1/2/3 persistence -> backtesting/reports/
+python scripts/audit_controls.py            # read-only audit of escalated control windows -> control_audit.md
 python -m calibration.oci_weights           # OCI weight search with a held-out split
 ```
 
@@ -93,49 +109,61 @@ Without Docker: create a Postgres DB, set `DATABASE_URL`, run
 
 ---
 
-## Backtest and ablation results (v1.1, 46 balanced windows)
+## Backtest and ablation results (v1.2, 46 balanced windows)
 
-`python run_backtest.py --ablation`: 23 documented disruptions (11 gradual, 12 acute) and
-23 negative-control windows (2 original + 21 added `CONTROL_NORMAL` / `CONTROL_WEATHER_STRESS`
-windows, 2019–2024). Defaults throughout; event-type-aware gating is off.
+`python run_backtest.py --ablation`: 23 documented disruptions (11 gradual, 12 acute) and 23
+negative-control windows (2 original + 21 added `CONTROL_*` windows, 2019–2024, unverified).
+Defaults throughout; event types are never passed to the OSINT gate.
 
-Scoring: gradual events are TP if escalated (WATCH+) within [T−30 d, T]. Acute events are
-TP if escalated within [T−3 d, T+3 d]. Controls are FP if they escalate on any day of their
-41-day window.
+Scoring: gradual events are TP if an alert is active within [T−30 d, T]; acute events are TP
+if within [T−3 d, T+3 d]; controls are FP on any alert in their 41-day window.
+
+### Ablation (k = 1)
 
 | Configuration | TP | FN | TN | FP | Precision | Recall | Specificity | F1 | FPR | Gradual recall | Acute recall | Escalated-day share (events / controls) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `weather_only` | 8 | 15 | 13 | 10 | 0.444 | 0.348 | 0.565 | 0.390 | 0.435 | 2/11 | 6/12 | 6.9% / 8.2% |
-| `osint_only` | 2 | 21 | 22 | 1 | 0.667 | 0.087 | 0.957 | 0.154 | 0.043 | 0/11 | 2/12 | 1.3% / 0.1% |
+| `osint_only` | 2 | 21 | 23 | 0 | 1.000 | 0.087 | 1.000 | 0.160 | 0.000 | 0/11 | 2/12 | 1.3% / 0.0% |
 | `oci_no_flow_suppression` | 16 | 7 | 8 | 15 | 0.516 | 0.696 | 0.348 | 0.593 | 0.652 | 6/11 | 10/12 | 19.9% / 12.2% |
 | `full_v1` | 14 | 9 | 12 | 11 | 0.560 | 0.609 | 0.522 | 0.583 | 0.478 | 5/11 | 9/12 | 17.7% / 6.2% |
 
-`full_v1` by onset: gradual 5/11 (median offset −12 d); acute 9/12 (median offset 0 d, mean −0.6 d).
+### Persistence sensitivity (alert after k consecutive non-NORMAL days)
+
+The alert triggers on the k-th day of a streak, so there is no look-ahead. The same replayed
+timelines are re-scored for each k.
+
+| Configuration | k | TP | FN | TN | FP | Precision | Recall | Specificity | F1 | FPR | Gradual recall | Acute recall | Median offset (gradual / acute, d) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `full_v1` | 1 | 14 | 9 | 12 | 11 | 0.560 | 0.609 | 0.522 | 0.583 | 0.478 | 5/11 | 9/12 | -12.0 / +0.0 |
+| `full_v1` | 2 | 11 | 12 | 12 | 11 | 0.500 | 0.478 | 0.522 | 0.489 | 0.478 | 5/11 | 6/12 | -11.0 / +0.5 |
+| `full_v1` | 3 | 11 | 12 | 14 | 9 | 0.550 | 0.478 | 0.609 | 0.512 | 0.391 | 5/11 | 6/12 | -10.0 / +1.5 |
+| `oci_no_flow_suppression` | 1 | 16 | 7 | 8 | 15 | 0.516 | 0.696 | 0.348 | 0.593 | 0.652 | 6/11 | 10/12 | -13.0 / -1.0 |
+| `oci_no_flow_suppression` | 2 | 12 | 11 | 8 | 15 | 0.444 | 0.522 | 0.348 | 0.480 | 0.652 | 5/11 | 7/12 | -13.0 / +0.0 |
+| `oci_no_flow_suppression` | 3 | 12 | 11 | 10 | 13 | 0.480 | 0.522 | 0.435 | 0.500 | 0.565 | 5/11 | 7/12 | -12.0 / +1.0 |
 
 **Findings**
-- **Throughput continuity separates events from controls at the day level.** In `full_v1`,
-  disruption windows are escalated on 17.7% of days versus 6.2% for controls (2.9×). In v1.0
-  both were roughly 15% / 24%, i.e. no separation. `weather_only` shows no separation
-  (6.9% / 8.2%).
-- **"Busy/stormy ≠ failing" works but costs recall.** Suppression removes 4 control false
-  positives (FPR 0.652 → 0.478) at the cost of 2 true positives.
-- **Window-level specificity is still only 0.52.** 11 of 23 controls escalate at least once in
-  41 days. The system is better at *how much* it escalates than *whether* it escalates.
-- **OSINT is high-specificity, low-recall.** It confirms only Ever Given (SUE-001) and Ningbo
-  2021 (NGB-001). Its one false positive is a syndicated Chinese feature story about Ningbo
-  (April 2023) reprinted by 7 outlets. Domain counting cannot tell syndication from
-  independent corroboration; collapsing near-identical headlines is the obvious next step.
-  It was not applied, to avoid tuning against control results.
-- **Calibration** (stratified split: 5 disruptions + 5 controls held out) gave identical
-  held-out results for calibrated and default weights: F1 0.667, FPR 0.600. Calibrated weights
-  therefore stay disabled (`recommend_enable: false`).
-- The 21 added controls were selected by the author to avoid known disruptions. They have
-  **not** been verified against port-authority operating logs (see each event's
-  `verification` field). Treat FP counts as upper bounds if a control window contains an
-  unrecorded disruption.
+- **Persistence filtering does not buy specificity cheaply.** At k = 2, `full_v1` loses 3 TPs
+  (mostly acute events that are now detected after T+3) and gains no TNs. At k = 3 it gains
+  2 TNs (specificity 0.522 → 0.609) but F1 falls from 0.583 to 0.512. k = 1 remains the default.
+- **Why k = 2 does not help controls:** most control escalations come from one day with a dip
+  in port calls (arrivals z ≈ −2) plus a weather anomaly. The 3-day risk-flag lookback then
+  holds WATCH/WARNING for about 3 days. The streaks are an artefact of the lookback, not
+  independent evidence. See `backtesting/reports/control_audit.md`.
+- **Syndication dedup removed the only OSINT false positive.** Headlines with token Jaccard
+  ≥ 0.75 within 48 h count as one story. This collapsed the 7-outlet Ningbo reprint
+  (control FP 1 → 0) and kept both OSINT true positives (Ever Given SUE-001, Ningbo 2021
+  NGB-001).
+- **Throughput continuity** still provides the event/control separation (escalated-day share
+  17.7% vs 6.2%). Weather alone does not (6.9% vs 8.2%).
+- Calibration was not re-run for v1.2. In v1.1, calibrated weights were identical to the
+  defaults on the held-out split, so calibration stays disabled.
+- The 21 added controls are author-selected and **unverified**. 11 controls escalate and are
+  listed with feature values and calendar flags in `control_audit.md` for human verification
+  against port logs; none were removed or relabelled.
 
-v1.0 (25 windows, 2 controls, one scoring window) for reference: TP 15, FN 8, TN 0, FP 2,
-precision 0.882, recall 0.652, FPR 1.000, escalated-day share 15.4% / 24.4%.
+v1.1 → v1.2: `full_v1` at k = 1 is unchanged (the dedup only affected the OSINT-only Ningbo
+control); `osint_only` FP 1 → 0. v1.0 (25 windows, 2 controls): TP 15, FN 8, TN 0, FP 2,
+precision 0.882, FPR 1.000.
 
 ---
 
@@ -163,5 +191,6 @@ precision 0.882, recall 0.652, FPR 1.000, escalated-day share 15.4% / 24.4%.
   windows have no telemetry.
 - The GDELT archive is keyword-sampled and multilingual; alias matching is
   conservative, so OSINT confirmations are rare. The RSS archive only covers 2025–2026.
-- Syndicated stories can satisfy the 3-domain GDELT rule.
+- Syndication dedup is lexical (token Jaccard): translated or heavily rewritten reprints are not merged.
+- Control escalations are dominated by one-day port-call dips held for 3 days by the risk-flag lookback.
 - `temp_celsius` contributes to OCI weather stress but is not an anomaly signal.

@@ -4,9 +4,12 @@ OSINT gate: only confirmed disruption signals reach the OCI.
 For each (node_id, date) group of attributed OSINT rows:
 
   has_validated_incident = any source in VALIDATED_SOURCES
-  source_count           = distinct `source` strings for the node within the trailing
-                           `source_window_hours` (48h: this day and the previous one). Every news
-                           outlet is its own source (gdelt:<domain>, rss:<feed>).
+  source_count           = independent sources for the node within the trailing
+                           `source_window_hours` (48h: this day and the previous one). Headlines in
+                           the window are clustered into stories (osint/dedup.py: token Jaccard >=
+                           dedup_title_jaccard); each story counts at most once, credited to its
+                           earliest outlet (gdelt:<domain>, rss:<feed>), and an outlet counts once.
+                           raw_source_count / story_clusters keep the pre-dedup detail for audit.
   persistence_days       = distinct dates with any row for the node in
                            [date - (persistence_window_days - 1), date]
 
@@ -43,6 +46,7 @@ from typing import Dict, List, Optional
 import numpy as np
 import pandas as pd
 
+from osint.dedup import cluster_stories, independent_sources
 from pipeline.config import load_config
 from pipeline.contracts import empty, validate
 
@@ -67,6 +71,7 @@ class OSINTGate:
         self.threshold = float(g.get("confidence_threshold", 0.6))
         self.source_window_days = max(1, int(round(float(g.get("source_window_hours", 48)) / 24)))
         self.gdelt_min_domains = int(g.get("gdelt_min_domains", 3))
+        self.dedup_jaccard = float(g.get("dedup_title_jaccard", 0.75))
         w = g.get("confidence_weights", {})
         self.w_source, self.w_persist, self.w_cross = (float(w.get("source", 0.5)),
                                                        float(w.get("persistence", 0.25)),
@@ -117,15 +122,17 @@ class OSINTGate:
         dates_by_node = df.groupby("node_id")["date"].apply(lambda s: set(s)).to_dict()
         cross_required = self._cross_required(event_type)
         out = []
-        src_by_node_day = df.groupby(["node_id", "date"])["source"].apply(lambda s: set(s.astype(str))).to_dict()
+        rows_by_node = {n: g for n, g in df.groupby("node_id")}
         for (node_id, day), grp in df.groupby(["node_id", "date"]):
-            window_sources = set()
-            for k in range(self.source_window_days):
-                window_sources |= src_by_node_day.get((node_id, day - pd.Timedelta(days=k)), set())
-            sources = sorted(window_sources)
+            nd = rows_by_node[node_id]
+            win = nd[(nd["date"] <= day) & (nd["date"] > day - pd.Timedelta(days=self.source_window_days))]
+            clusters = cluster_stories([{"title": r.title, "source": r.source, "timestamp": r.timestamp}
+                                        for r in win.itertuples(index=False)], self.dedup_jaccard)
+            raw_sources = sorted(win["source"].astype(str).unique())
+            sources = independent_sources(clusters)
             validated = bool(grp["source"].astype(str).str.lower().isin(VALIDATED_SOURCES).any())
             source_count = len(sources)
-            gdelt_only = all(src.startswith("gdelt:") for src in sources)
+            gdelt_only = all(src.startswith("gdelt:") for src in raw_sources)
             if not validated and gdelt_only and source_count < self.gdelt_min_domains:
                 continue
             window = {day - pd.Timedelta(days=k) for k in range(self.persistence_window)}
@@ -158,6 +165,9 @@ class OSINTGate:
                 "disruption_confirmed": True,
                 "confidence": conf,
                 "source_count": source_count,
+                "raw_source_count": len(raw_sources),
+                "story_clusters": [{"title": c["title"], "earliest": pd.Timestamp(c["earliest"]).isoformat(),
+                                    "size": c["size"], "sources": c["sources"]} for c in clusters],
                 "persistence_days": persistence_days,
                 "has_weather_confirmation": has_weather,
                 "has_telemetry_confirmation": has_telemetry,

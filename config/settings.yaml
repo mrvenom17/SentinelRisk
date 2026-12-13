@@ -167,7 +167,9 @@ osint_gate:
   require_cross_signal_backtest: false
   persistence_window_days: 3      # distinct article dates counted in [date-2, date]
   source_window_hours: 48         # distinct sources (news outlets) counted over this trailing window
-  gdelt_min_domains: 3            # GDELT-only evidence needs >= 3 distinct outlets in the window
+  gdelt_min_domains: 3            # GDELT-only evidence needs >= 3 independent sources in the window
+  dedup_title_jaccard: 0.75       # headlines with token Jaccard >= this are one story (counts once);
+                                  # fixed rule (osint/dedup.py), not tuned on control windows
   full_source_count: 2            # source_score = min(source_count / 2, 1)
   confidence_threshold: 0.6
   confidence_weights: {source: 0.5, persistence: 0.25, cross_signal: 0.25}

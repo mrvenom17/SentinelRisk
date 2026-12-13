@@ -114,7 +114,8 @@ def test_no_free_cross_signal_bonus_when_not_required():
 
 def test_live_requires_multi_source_and_cross_signal():
     gate = OSINTGate(mode="live")
-    rows = [("SHA-001", d, "t", s, 0.4, "alias") for d in ("2023-01-01", "2023-01-02") for s in ("gdelt:a.com", "rss:gcaptain")]
+    rows = [("SHA-001", d, f"Shanghai port report {s} {d}", s, 0.4, "alias")
+            for d in ("2023-01-01", "2023-01-02") for s in ("gdelt:a.com", "rss:gcaptain")]
     assert gate.gate_osint_signals(osint(rows), ctx()).empty               # no cross-signal
     out = gate.gate_osint_signals(osint(rows), ctx(load_index=0.2))       # port activity collapse
     assert len(out) == 1 and out["has_telemetry_confirmation"].item() and out["source_count"].item() == 2
@@ -124,7 +125,8 @@ def test_live_requires_multi_source_and_cross_signal():
 
 def test_event_type_overrides():
     gate = OSINTGate(mode="live")
-    rows = [("SHA-001", d, "t", s, 0.4, "alias") for d in ("2023-01-01", "2023-01-02") for s in ("gdelt:a.com", "rss:x")]
+    rows = [("SHA-001", d, f"Shanghai port report {s} {d}", s, 0.4, "alias")
+            for d in ("2023-01-01", "2023-01-02") for s in ("gdelt:a.com", "rss:x")]
     assert gate.gate_osint_signals(osint(rows), ctx(), event_type="WEATHER").shape[0] == 1
     assert gate.gate_osint_signals(osint(rows), ctx(), event_type="STRIKE").empty
 

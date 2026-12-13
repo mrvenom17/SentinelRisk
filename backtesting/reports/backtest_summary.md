@@ -1,6 +1,6 @@
 # SentinelRisk Backtest Summary
 
-Generated: 2026-12-13T20:32:55.808836Z  
+Generated: 2026-12-13T20:44:39.375581Z  
 Configuration: `full_v1`  
 Replay window: confirmation_date -30d / +10d  
 Event-type-aware gate: False
@@ -17,14 +17,22 @@ Event-type-aware gate: False
 | Specificity | 0.522 |
 | F1 | 0.583 |
 | False positive rate | 0.478 |
-| Escalated-day share: events / controls | 17.7% / 6.2% |
+| Escalated-day share: events / controls | 17.5% / 6.2% |
 
 ## Onset regimes
 
 | Onset | Scoring window | Events | TP | FN | Recall | Mean offset (d) | Median offset (d) | Escalated-day share |
 |---|---|---|---|---|---|---|---|---|
-| gradual | T-30d … T+0d | 11 | 5 | 6 | 0.455 | -15.4 | -12.0 | 14.6% |
+| gradual | T-30d … T+0d | 11 | 5 | 6 | 0.455 | -15.4 | -12.0 | 14.2% |
 | acute | T-3d … T+3d | 12 | 9 | 3 | 0.750 | -0.6 | +0.0 | 20.5% |
+
+## Persistence sensitivity
+
+| Configuration | k | TP | FN | TN | FP | Precision | Recall | Specificity | F1 | FPR | Gradual recall | Acute recall | Median offset (gradual / acute, d) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `full_v1` | 1 | 14 | 9 | 12 | 11 | 0.560 | 0.609 | 0.522 | 0.583 | 0.478 | 5/11 | 9/12 | -12.0 / +0.0 |
+| `full_v1` | 2 | 11 | 12 | 12 | 11 | 0.500 | 0.478 | 0.522 | 0.489 | 0.478 | 5/11 | 6/12 | -11.0 / +0.5 |
+| `full_v1` | 3 | 11 | 12 | 14 | 9 | 0.550 | 0.478 | 0.609 | 0.512 | 0.391 | 5/11 | 6/12 | -10.0 / +1.5 |
 
 ## Per-event results
 
@@ -42,7 +50,7 @@ Event-type-aware gate: False
 | MSY-001 | HURRICANE_SHUTDOWN | acute | 2021-08-30 | 2021-08-27 | -3 | 13/41 | 100% | 0 | TRUE_POSITIVE |
 | BOM-001 | MONSOON_FLOODING | acute | 2021-07-24 | — |  | 0/41 | 100% | 0 | FALSE_NEGATIVE |
 | BNE-001 | FLOOD_CLOSURE | acute | 2022-02-26 | 2022-02-13 | +0 | 13/41 | 100% | 0 | TRUE_POSITIVE |
-| FEL-001 | DOCKWORKER_STRIKE | gradual | 2022-08-21 | 2022-08-23 |  | 9/41 | 100% | 1 | FALSE_NEGATIVE |
+| FEL-001 | DOCKWORKER_STRIKE | gradual | 2022-08-21 | 2022-08-25 |  | 7/41 | 100% | 0 | FALSE_NEGATIVE |
 | LIV-001 | STRIKE_DISRUPTION | gradual | 2022-09-19 | 2022-09-22 |  | 3/41 | 100% | 0 | FALSE_NEGATIVE |
 | HAM-001 | LABOR_SLOWDOWN | gradual | 2023-03-27 | 2023-03-23 | -4 | 7/41 | 100% | 0 | TRUE_POSITIVE |
 | ODS-001 | WAR_SHUTDOWN | acute | 2022-02-24 | 2022-02-27 | +3 | 8/41 | 100% | 0 | TRUE_POSITIVE |
@@ -66,7 +74,7 @@ Event-type-aware gate: False
 | SUE-001 | CONTROL_NORMAL | control | 2022-10-15 | — |  | 0/41 | 100% | 0 | TRUE_NEGATIVE |
 | BOM-001 | CONTROL_NORMAL | control | 2023-02-15 | — |  | 0/41 | 100% | 0 | TRUE_NEGATIVE |
 | HOU-001 | CONTROL_NORMAL | control | 2023-04-15 | — |  | 0/41 | 100% | 0 | TRUE_NEGATIVE |
-| NGB-001 | CONTROL_NORMAL | control | 2023-04-15 | 2023-03-21 |  | 7/41 | 100% | 1 | FALSE_POSITIVE |
+| NGB-001 | CONTROL_NORMAL | control | 2023-04-15 | 2023-03-21 |  | 7/41 | 100% | 0 | FALSE_POSITIVE |
 | YAN-001 | CONTROL_NORMAL | control | 2023-11-15 | — |  | 0/41 | 100% | 0 | TRUE_NEGATIVE |
 | FEL-001 | CONTROL_NORMAL | control | 2023-05-15 | 2023-04-27 |  | 3/41 | 100% | 0 | FALSE_POSITIVE |
 | LIV-001 | CONTROL_NORMAL | control | 2023-06-15 | 2023-05-22 |  | 5/41 | 100% | 0 | FALSE_POSITIVE |

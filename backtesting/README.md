@@ -10,6 +10,8 @@ python run_backtest.py --ablation   # + reports/ablation_summary.md / ablation_r
 python -m calibration.oci_weights   # OCI weight search, train/validation split -> data/calibration/oci_weights.json
 python final_level_evaluation.py    # replay of validated_incidents.csv -> reports/final_level_evaluation.md
 python backtesting/generate_case_study.py --node SUE-001   # markdown case study from backtest_results.json
+python run_backtest.py --min-consecutive-days 2             # alert only after 2 consecutive non-NORMAL days
+python scripts/audit_controls.py                            # read-only audit -> reports/control_audit.md
 ```
 
 ## Ground truth (`ground_truth_events.json`)
@@ -26,7 +28,10 @@ Each window is `confirmation_date - 30 d` … `confirmation_date + 10 d` for tha
 | control, NORMAL for the entire 41-day window | TRUE_NEGATIVE |
 | control, any escalation in the window | FALSE_POSITIVE |
 
-`detection_offset_days` = first escalation inside the scoring window − T (negative = early).
+`detection_offset_days` = first alert day inside the scoring window − T (negative = early).
+Persistence rule k (default 1): an alert triggers on the k-th consecutive non-NORMAL day and stays
+active for the rest of that streak (no look-ahead). `--ablation` reports k = 1, 2, 3 by re-scoring
+the same timelines.
 Metrics are stratified by onset type (recall, mean/median offset). Specificity = TN / (TN + FP).
 Precision, recall, F1, false-positive rate and miss rate are computed from these
 counts. The report also gives the **escalated-day rate** for event windows vs control
